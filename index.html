@@ -6,25 +6,25 @@
 <title>Vision Coach</title>
 <meta name="claude:search" content="Application de suivi de musculation à domicile : séances du bloc en cours, semaine par semaine, avec une figure animée pour chaque exercice qui suit le tempo. On y voit séries, reps, charge, tempo, repos et RIR, une version courte de chaque séance, un bouton pour cocher chaque exercice fait, un carnet de charges à copier, et une bibliothèque d'exercices filtrable par groupe et par matériel (haltères, banc, élastiques, kettlebell). Style carnet d'entraînement sportif, bleu nuit et corail.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f3f4f7">
+<meta name="theme-color" content="#fff6ef">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vision Coach">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--page:#f3f4f7;--bg:#ffffff;--ink:#14213d;--mute:#5b6579;--card:#f3f4f7;--line:#dfe2e8;--navy:#14213d;--coral:#ff5a36;--sky:#8ecae6;--fig:#14213d;--fig2:#9aa3b5;--prop:#c9ced8;--shirt:#3d6fd1;--shorts:#14213d;--skin:#e2a97f;--skin2:#c38a63;--hair:#2b1d16;--shoe:#14213d;--shoe2:#4a5670;--shirt2:#2c55a6;--shorts2:#0a1226}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;font-weight:700}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Barlow,sans-serif;line-height:1.05;margin:0;font-weight:700}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
 header{background:var(--navy);color:#fff}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px 0;flex-wrap:wrap}
-.brand{font-family:"Barlow Condensed";font-size:22px}
+.brand{font-family:Outfit;font-size:22px}
 .brand b{color:var(--coral)}
 nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
 nav.tabs a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;font-weight:600;background:rgba(255,255,255,.08)}
@@ -59,15 +59,15 @@ nav.tabs a[aria-current=true]{background:var(--coral)}
 .ex{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;padding:16px 0;border-top:1px solid var(--line)}
 .fig{background:var(--card);border-radius:16px;aspect-ratio:25/22;position:relative;overflow:hidden}
 .fig svg{width:100%;height:100%;display:block}
-.fig .tag{position:absolute;left:8px;top:8px;background:var(--coral);color:#fff;font-weight:700;border-radius:8px;padding:0 8px;font-family:"Barlow Condensed";font-size:18px}
+.fig .tag{position:absolute;left:8px;top:8px;background:var(--coral);color:#fff;font-weight:700;border-radius:8px;padding:0 8px;font-family:Outfit;font-size:18px}
 .ex h3{font-size:26px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.ref{font-family:Barlow;font-size:13px;font-weight:600;background:var(--sky);color:var(--navy);border-radius:999px;padding:2px 10px}
+.ref{font-family:Outfit;font-size:13px;font-weight:600;background:var(--sky);color:var(--navy);border-radius:999px;padding:2px 10px}
 .mus{color:var(--mute);font-size:14px;margin-top:2px}
 .why{font-size:15px;margin-top:6px}
 .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
 .stats div{background:var(--card);border-radius:12px;padding:8px 10px}
 .stats small{display:block;color:var(--mute);font-size:13px}
-.stats b{font-size:18px;font-family:"Barlow Condensed";font-weight:700}
+.stats b{font-size:18px;font-family:Outfit;font-weight:700}
 .stats .r b{color:var(--coral)}
 ul.cues{margin:0;padding-left:18px}
 ul.cues li{margin:2px 0}
@@ -92,7 +92,7 @@ ul.cues li{margin:2px 0}
 .fb textarea{width:100%;min-height:90px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px;margin-top:8px}
 .btn{border:0;background:var(--coral);color:#fff;font-weight:700;border-radius:12px;padding:10px 18px;min-height:44px;margin-top:10px}
 .copied{color:var(--mute);font-size:14px;margin-left:8px}
-.motiv{font-family:"Barlow Condensed";font-size:24px;margin:22px 0 8px}
+.motiv{font-family:Outfit;font-size:24px;margin:22px 0 8px}
 #lib .filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600}
 .chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -208,7 +208,7 @@ details.fb{margin:12px 0 40px}details.fb[open]{padding-bottom:16px}
 .exl{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .exr{display:flex;align-items:center;gap:12px;background:#fff;border:0;border-radius:16px;padding:10px 14px;min-height:62px;text-align:left;width:100%}
 .exr.done{opacity:.6}
-.ssl{font-family:"Barlow Condensed";font-weight:700;font-size:18px;color:var(--coral);min-width:26px;display:inline-block}
+.ssl{font-family:Outfit;font-weight:700;font-size:18px;color:var(--coral);min-width:26px;display:inline-block}
 .exr .rt{flex:1;display:flex;flex-direction:column}
 .exr b{font-size:16px}.exr small{color:var(--mute);font-size:14px}
 .star{font-style:normal;color:#1d6fa5;font-size:14px}
@@ -238,6 +238,37 @@ details.tech .note,details.tech .alt{margin:6px 0 0}
 .card .why{display:none}
 .fb2{background:#fff;border-radius:16px;padding:14px 16px 16px;margin:12px 0 40px}.fb2 h3{font-size:22px}.fb2 textarea{width:100%;min-height:84px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;margin-top:8px;background:#fff}.fb2 .btn{width:100%;min-height:50px;font-size:17px}
 .sync{background:#fff;border-radius:16px;padding:14px 16px;margin:24px 0 40px}.sync code{display:block;font-size:17px;font-weight:700;letter-spacing:.04em;background:var(--card);border-radius:10px;padding:10px 12px;margin:6px 0;user-select:all;word-break:break-all}.sync .okk{color:#1f9d6b;font-weight:700}.sync .off{color:var(--mute)}.sync details summary{cursor:pointer;color:var(--mute);font-weight:600;min-height:40px;display:flex;align-items:center}.sync .log{margin-top:4px}.sync .btn{margin:0}
+
+/* ---- Thème 2 : Énergie douce ---- */
+:root{--page:#fff6ef;--bg:#ffffff;--ink:#1d1a18;--mute:#7a6e66;--line:#f1e3d8;--card:#ffeee2;--navy:#1d1a18;--coral:#ff6a2b;
+ --fig:#1d1a18;--fig2:#9b8f86;--prop:#efcfb8;--shirt:#2f8f6a;--shirt2:#22704f;--shorts:#1d1a18;--shorts2:#000;--shoe:#1d1a18;--shoe2:#6f625a}
+body,button,input,textarea{font-family:Outfit,system-ui,sans-serif}
+h1,h2,h3,.brand,.ssl,.stats b,.motiv,.fig .tag{font-family:Outfit,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
+.brand{font-size:27px}.brand .bv{color:#111}.brand b{color:var(--coral)}
+nav.tabs a{border-radius:999px}
+.weeks button{border-radius:16px}
+.weeks button[aria-pressed=true]{background:var(--ink)}
+.sessbar button{border-radius:20px;border-color:#fff}
+.sessbar button[aria-pressed=true]{border-color:var(--coral)}
+.seg{background:#f7e6da;border-radius:16px}.seg button{border-radius:13px}
+.cnt{color:var(--mute)}
+details.warm2,details.fb,.fb2,.sync,.adj,.short{border-radius:24px}
+.exr{border-radius:22px}
+.cki{border-color:#ecd9cb}.cki.on{background:#2f8f6a;border-color:#2f8f6a}
+.exc{border-radius:26px;box-shadow:0 10px 30px rgba(255,106,43,.10)}
+.exc>.fig{background:var(--card)}
+.p1{background:var(--coral);color:#fff}.p2{background:#ffe4d4;color:#a8400f}.p3{background:#e7f3ec;color:#24684a}.p4{background:#f4ece6;color:#5b4f47}
+.exc .log input,.fb2 textarea{border-color:var(--line);border-radius:16px}
+.exc .ck,.btn{border-radius:999px}
+.exc .ck[aria-pressed=true]{background:#2f8f6a}
+.card{border-radius:22px}.card .fig{background:var(--card);border-radius:16px}
+.chip{border-radius:999px;border-color:var(--line)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+.star{color:var(--coral)}
+.ref{background:#ffe4d4;color:#a8400f}
+.prog{color:var(--coral)}
+.short .fig{--fig:#1d1a18;--prop:#efcfb8;--card:#ffeee2;--shirt:#2f8f6a;--shirt2:#22704f;--shorts:#1d1a18;--shorts2:#000;--shoe:#1d1a18;--shoe2:#6f625a}
+.sync code{background:var(--card);border-radius:12px}
 </style>
 </head>
 <body>

@@ -270,6 +270,58 @@ details.warm2,details.fb,.fb2,.sync,.adj,.short{border-radius:24px}
 .short .fig{--fig:#1d1a18;--prop:#efcfb8;--card:#ffeee2;--shirt:#2f8f6a;--shirt2:#22704f;--shorts:#1d1a18;--shorts2:#000;--shoe:#1d1a18;--shoe2:#6f625a}
 .sync code{background:var(--card);border-radius:12px}
 .sessbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:6px}.sessbar button{padding:8px 10px;min-width:0}.sessbar button b,.sessbar button small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sessbar button b{font-size:15px}.sessbar button small{font-size:12.5px}
+
+/* ---- Améliorations UX (21 déc.) ---- */
+:root{--act:#c2410c;--ok:#1a7f56;--mute:#6b5f57}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.top{padding-block:12px 4px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(255,246,239,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);width:auto!important}
+nav.tabs a{justify-content:center;min-height:50px;font-size:16px;background:transparent;color:var(--ink)}
+nav.tabs a[aria-current=true]{background:var(--act);color:#fff}
+details.wk{display:block;padding-block:2px 6px}
+details.wk>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;cursor:pointer}
+details.wk>summary::-webkit-details-marker{display:none}
+details.wk h1{font-size:24px}details.wk h1 small{font-size:15px;font-weight:500;color:var(--mute)}
+.wkr{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:8px 12px;font-weight:600;font-size:14px;white-space:nowrap}
+details.wk[open] .wkr svg{transform:rotate(180deg)}
+details.wk .weeks{margin-top:6px}
+.sessbar{padding-block:6px 10px}
+.shead2{padding-block:8px 6px;gap:8px}
+.shead2 .srow h2{font-size:30px}
+.cnt{flex:none;color:var(--mute)}
+.ssl{color:var(--act)}.star{color:var(--act)}.prog{color:var(--act)}
+.exc .ck,.btn{background:var(--act)}
+.seg button{color:#5e524a}
+.sync .okk{color:var(--ok)}
+.exc .ck[aria-pressed=true],.cki.on{background:var(--ok);border-color:var(--ok)}
+.big3{display:grid;grid-template-columns:1.25fr 1fr .55fr;gap:8px}
+.big3>div{background:var(--page);border-radius:16px;padding:8px 10px;display:flex;flex-direction:column}
+.big3 small{font-size:12.5px;color:var(--mute);font-weight:500}
+.big3 b{font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.big3 b.sm{font-size:19px}
+.big3 i{font-style:normal;font-size:12.5px;color:var(--mute);line-height:1.2}
+.big3>div:last-child b{color:var(--act)}
+.pills .p4{font-size:13.5px}
+details.tech summary{min-height:44px}
+.sync details summary{min-height:44px}
+.exr.done{opacity:1}.exr.done b,.exr.done small{color:var(--mute)}.exr.done .ssl{color:#8a7d74}
+.exc.done>.fig{opacity:.75}
+.carseg{margin:6px 0 4px}
+.crl{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.cr{background:#fff;border-radius:18px;padding:10px 12px}
+.crh{display:flex;flex-direction:column}.crh b{font-size:15.5px}.crh small{color:var(--mute);font-size:13px}
+.crw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px}
+.wkc{background:var(--page);border-radius:10px;padding:5px 4px;text-align:center;display:flex;flex-direction:column;min-height:52px}
+.wkc.cur{outline:2px solid var(--act);outline-offset:-2px}
+.wkl{font-size:11.5px;color:var(--mute);font-weight:600}
+.wkc b{font-size:13.5px;line-height:1.15}.wkc small{font-size:11.5px;color:var(--mute);line-height:1.15;word-break:break-word}
+.wc0{color:var(--mute);font-size:14px}
+.crfb{background:#fff;border-radius:18px;padding:12px;margin-top:8px}.crfb p{margin:6px 0 0;font-size:14.5px}
+.wkn{background:var(--page);border-radius:6px;padding:0 6px;margin-right:6px;font-size:12.5px;font-weight:700}
+.lnkbtn{border:0;background:none;color:var(--mute);text-decoration:underline;min-height:44px;font-size:15px;padding:0}
+#carnet .shead{padding-block:10px 4px}
+.exc h3{display:block}.exc h3 .ssl{display:inline;min-width:0;margin-right:6px}
+@media(max-width:640px){.exc>.fig{aspect-ratio:16/9}}
 </style>
 </head>
 <body>
@@ -279,13 +331,10 @@ details.warm2,details.fb,.fb2,.sync,.adj,.short{border-radius:24px}
    <div class="brand"><span class="bv">Vision</span> <b>Coach</b></div>
    <nav class="tabs"><a href="#seances" id="t-seances">Séances</a><a href="#bibliotheque" id="t-lib">Bibliothèque</a><a href="#carnet" id="t-carnet">Carnet</a></nav>
   </div>
-  <div class="hero" id="hero">
-   <div>
-    <h1>Bloc 1</h1>
-    <div class="weeks" id="weeks"></div>
-   </div>
+  <details class="hero wk" id="hero"><summary id="wksum"></summary>
+   <div class="weeks" id="weeks"></div>
    <div class="weekinfo" id="weekinfo"></div>
-  </div>
+  </details>
  </div>
 </header>
 
@@ -304,10 +353,10 @@ details.warm2,details.fb,.fb2,.sync,.adj,.short{border-radius:24px}
  </section>
  <section id="carnet" class="wrap" hidden>
   <div class="shead"><div><h2>Mon carnet de charges</h2><p>Tes résultats notés, séance par séance.</p></div></div>
-  <button class="btn" id="ccopy">Copier le carnet</button><span class="copied" id="ccpd"></span>
-  <textarea id="ccbox" readonly hidden style="width:100%;min-height:160px;margin-top:10px;font-size:15px"></textarea>
   <div id="carbody"></div>
   <div id="sync" class="sync"></div>
+  <button class="lnkbtn" id="ccopy">Copier le carnet en texte</button><span class="copied" id="ccpd"></span>
+  <textarea id="ccbox" readonly hidden aria-label="Carnet en texte" style="width:100%;min-height:160px;margin-top:10px;font-size:15px"></textarea>
  </section>
 </main>
 
@@ -562,7 +611,7 @@ const S=[
       {e:'ci',s:3,r:'10-15',w:'12 kg',t:'3-1-1-0',p:'60 s',k:'iso',ss:'C2'}],
   short:[['dc','ru','A1 + A2, 3 tours'],['di','tv','B1 + B2, 2 tours']],
   mot:'Le meilleur carnet de charges, c\'est celui qu\'on commence aujourd\'hui.'},
- {id:'dim',sh:'Jambes et dos',off:2,n:'Séance 2',day:'Dimanche',ti:'Jambes force et dos',dur:'environ 60-65 min',
+ {id:'dim',sh:'Jambes',off:2,n:'Séance 2',day:'Dimanche',ti:'Jambes force et dos',dur:'environ 60-65 min',
   warm:'Mobilité cheville genou au mur 10 par côté, 90/90 de hanches 5 par côté, 10 ponts fessiers, 10 goblet squats légers, équilibre sur une jambe yeux fermés 2 × 30 s par jambe, éversion contre élastique 15 par pied (pied droit en priorité).',
   ex:[{e:'bs',s:3,r:'6-10 /jambe',w:'2 × 22 kg',t:'3-1-X-0 (montée rapide)',p:'2 min',k:'leg',ref:1,ss:'A'},
       {e:'sru',s:3,r:'8-12 /jambe',w:'26 kg, 1 haltère main opposée',t:'3-0-1-0',p:'90 s',k:'leg',ref:1,ss:'B'},
@@ -625,10 +674,13 @@ function svgFor(ex){return `<svg viewBox="0 -30 240 211" role="img" aria-label="
 function figHtml(ex,tag){return `<div class="fig" data-ex="${ex.id}">${tag?`<span class="tag">${tag}</span>`:''}${svgFor(ex)}</div>`}
 
 function renderHero(){
+ $('wksum').innerHTML=`<h1>Bloc 1 · ${W[wk].n} <small>${sfmt(dt(wk,0))}</small></h1><span class="wkr">${W[wk].txt.split(' · ').pop()}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>`;
  $('weeks').innerHTML=W.map((w,i)=>`<button id="w${i}" aria-pressed="${i===wk}">${w.n}<small>${sfmt(dt(i,0))}</small></button>`).join('');
  $('weekinfo').innerHTML=W[wk].txt;
- W.forEach((w,i)=>$('w'+i).onclick=()=>{wk=i;openId=null;renderHero();renderSess()});
+ W.forEach((w,i)=>$('w'+i).onclick=()=>{wk=i;openId=null;$('hero').open=false;renderHero();renderSess();if(location.hash==='#carnet')renderCarnet()});
 }
+function bigNums(x){const r=x.r.split(' /'),w=x.w.split(','),wm=w[0].trim(),wx=w.slice(1).join(',').trim();
+ return `<div class="big3"><div><small>Séries × reps</small><b>${sets(x)} × ${r[0]}</b>${r[1]?`<i>/${r[1]}</i>`:''}</div><div><small>Charge</small><b class="${wm.length>9?'sm':''}">${wm}</b>${wx?`<i>${wx}</i>`:''}</div><div><small>RIR</small><b>${rirOf(x)}</b></div></div>`}
 function renderSess(){
  const ss=S[si];
  $('sessbar').innerHTML=S.map((s,i)=>[i,sOff(wk,s)]).sort((a,b)=>a[1]-b[1]).map(([i])=>{const s=S[i];return `<button id="s${i}" aria-pressed="${i===si}"><b>${adj(wk,s).sub?adj(wk,s).ti:s.sh}</b><small>${fmt(dt(wk,sOff(wk,s)))}</small></button>`}).join('');
@@ -641,8 +693,7 @@ function renderSess(){
  const nDone=exs.filter(x=>D[x.e]).length;
  const cur=(openId&&exs.some(x=>x.e===openId))?openId:(exs.find(x=>!D[x.e])||{}).e;
  const dayTxt=(ss.day!==sDay(wk,ss)?'Reportée · ':'')+fmt(dt(wk,sOff(wk,ss)));
- let h=`<div class="shead2"><div class="srow"><span class="sdate">${dayTxt}</span>${short?'':`<span class="cnt">${nDone} / ${exs.length} faits</span>`}</div>
- <h2>${ss.ti}</h2>
+ let h=`<div class="shead2"><div class="srow"><h2>${ss.ti}</h2>${short?'':`<span class="cnt">${nDone} / ${exs.length} faits</span>`}</div>
  <div class="seg"><button id="m0" aria-pressed="${!short}">Complète · ${ss.dur.replace('environ ','')}</button><button id="m1" aria-pressed="${short}">Courte · 25 min</button></div></div>`;
  if(AJ.note)h+=`<div class="adj">${AJ.note}</div>`;
  if(short){
@@ -653,16 +704,16 @@ function renderSess(){
    if(x.e!==cur)return `<button class="exr${dn?' done':''}" data-open="${x.e}"><span class="ssl">${x.ss}</span><span class="rt"><b>${e.n}${x.ref?' <i class="star">★</i>':''}</b><small>${meta}</small></span><span class="cki${dn?' on':''}" aria-hidden="true">${dn?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>':''}</span><span class="sr">${dn?'fait':'à faire'}</span></button>`;
    return `<article class="exc${dn?' done':''}" id="ex_${x.e}">${figHtml(e)}<div class="exb">
    <h3><span class="ssl">${x.ss}</span>${e.n}${x.ref?' <i class="star" title="Exercice de référence">★</i>':''}</h3>
-   <div class="pills"><span class="pl p1">${sets(x)} × ${x.r}</span><span class="pl p2">${x.w}</span><span class="pl p3">RIR ${rirOf(x)}</span>${x.p!=='—'?`<span class="pl p4">Repos ${x.p}</span>`:'<span class="pl p4">Enchaîne</span>'}</div>
-   <details class="tech"><summary>Technique et alternative</summary><ul class="cues">${e.c.map(c=>`<li>${c}</li>`).join('')}</ul><p class="note">Tempo ${x.t} · ${e.m}</p><p class="alt"><b>Alternative :</b> ${e.alt}</p><button class="rm" data-rm="${x.e}">Retirer de la séance</button></details>
+   ${bigNums(x)}<div class="pills">${x.p!=='—'?`<span class="pl p4">Repos ${x.p}</span>`:'<span class="pl p4">Enchaîne avec le suivant</span>'}<span class="pl p4">Tempo ${x.t}</span></div>
+   <details class="tech"><summary>Technique et alternative</summary><ul class="cues">${e.c.map(c=>`<li>${c}</li>`).join('')}</ul><p class="note">${e.m}</p><p class="alt"><b>Alternative :</b> ${e.alt}</p><button class="rm" data-rm="${x.e}">Retirer de la séance</button></details>
    <div class="log"><label for="lg_${key}_${x.e}">Mon résultat</label><input id="lg_${key}_${x.e}" data-k="${x.e}" placeholder="${esc(x.w.split(',')[0])} : 12, 11, 10" value="${esc(L[x.e]||preW(x.w))}">${ck(x.e)}</div>
    </div></article>`}).join('')+'</div>';
   if(HID.length)h+=`<div class="hid"><span class="note">Retirés :</span> ${HID.map(id=>`<button class="chip" data-rs="${id}">↺ ${byId[id].n}</button>`).join('')}</div>`;
  }
- h+=`<div class="fb2"><h3>Mon retour de séance</h3>
- <textarea id="fb_${key}" data-k="_fb" placeholder="Énergie, douleur éventuelle, séries ratées…">${esc(L._fb||'')}</textarea>
+ h+=`<div class="fb2"><h3 id="fbh">Mon retour de séance</h3>
+ <textarea id="fb_${key}" aria-labelledby="fbh" data-k="_fb" placeholder="Énergie, douleur éventuelle, séries ratées…">${esc(L._fb||'')}</textarea>
  <button class="btn" id="copy">Envoyer au coach</button><span class="copied" id="cpd"></span>
- <textarea id="cpbox" readonly hidden></textarea></div>`;
+ <textarea id="cpbox" aria-label="Retour en texte" readonly hidden></textarea></div>`;
  const b=$('sessbody');b.innerHTML=h;
  $('m0').onclick=()=>{short=false;renderSess()};
  $('m1').onclick=()=>{short=true;renderSess()};
@@ -683,17 +734,17 @@ function renderSess(){
 
 function renderSub(ss,AJ,key,L){
  const b=$('sessbody');
- b.innerHTML=`<div class="shead2"><div class="srow"><span class="sdate">${fmt(dt(wk,ss.off))}</span></div><h2>${AJ.ti}</h2></div>
+ b.innerHTML=`<div class="shead2"><div class="srow"><h2>${AJ.ti}</h2></div></div>
  <div class="adj">${AJ.note}</div>
  <details class="warm2"><summary>Échauffement · 8 min</summary><p>Épaules à l'élastique, puis 2 séries faciles de 5 tractions.</p></details>
  <article class="exc"><div class="exb">
   <h3>Tractions au poids du corps et lestées</h3>
-  <div class="pills"><span class="pl p1">6 à 8 séries dures</span><span class="pl p2">PDC puis lest</span><span class="pl p3">RIR 1-2</span><span class="pl p4">Repos 2-3 min</span></div>
+  <div class="big3"><div><small>Séries</small><b>6 à 8</b><i>dures</i></div><div><small>Charge</small><b class="sm">PDC + lest</b></div><div><small>RIR</small><b>1-2</b></div></div><div class="pills"><span class="pl p4">Repos 2-3 min</span></div>
   <details class="tech"><summary>Technique</summary><ul class="cues"><li>Bras tendus en bas, épaules basses</li><li>Poitrine vers la barre, descente en 2-3 s</li></ul></details>
   <div class="log"><label for="lg_${key}_tr">Mon résultat</label><input id="lg_${key}_tr" data-k="tr" placeholder="PDC : 10, 9 · +10 kg : 6, 5" value="${esc(L.tr||'')}"></div>
  </div></article>
- <div class="fb2"><h3>Mon retour de séance</h3><textarea id="fb_${key}" data-k="_fb" placeholder="Énergie, douleur éventuelle…">${esc(L._fb||'')}</textarea>
- <button class="btn" id="copy">Envoyer au coach</button><span class="copied" id="cpd"></span><textarea id="cpbox" readonly hidden></textarea></div>`;
+ <div class="fb2"><h3 id="fbh">Mon retour de séance</h3><textarea id="fb_${key}" aria-labelledby="fbh" data-k="_fb" placeholder="Énergie, douleur éventuelle…">${esc(L._fb||'')}</textarea>
+ <button class="btn" id="copy">Envoyer au coach</button><span class="copied" id="cpd"></span><textarea id="cpbox" aria-label="Retour en texte" readonly hidden></textarea></div>`;
  b.querySelectorAll('[data-k]').forEach(inp=>inp.addEventListener('input',()=>{const lg=store.get('log',{});lg[key]=lg[key]||{};lg[key][inp.dataset.k]=inp.value;store.set('log',lg)}));
  $('copy').onclick=()=>{const v=k=>b.querySelector(`[data-k="${k}"]`).value||'';
   const txt=`${AJ.ti} (${fmt(dt(wk,ss.off))}, semaine ${wk+1})\n- Tractions : ${v('tr')||'—'}\nRessenti : ${v('_fb')||'—'}`;
@@ -782,10 +833,17 @@ function carnetRows(){
   return {ss,rows,n,tot:items.length,fb};
  });
 }
+let carS=null;
 function renderCarnet(){
- $('carbody').innerHTML=carnetRows().map(d=>`<div class="carhead"><h3>${d.ss.n} · ${d.ss.ti}</h3><span class="prog">Semaine ${wk+1} : ${d.n} / ${d.tot} faits</span></div>
- <table class="tb stack"><thead><tr><th>Exercice</th><th>Prévu</th><th>Mes notes</th></tr></thead><tbody>${d.rows.map(r=>`<tr><td data-l="Exercice">${esc(r.name)}${r.ref?' ★':''}</td><td data-l="Prévu">${esc(r.plan)}</td><td data-l="Mes notes">${r.notes.length?r.notes.map(x=>`<div><span class="wkn">${x[0]}</span>${esc(x[1])}</div>`).join(''):'<span class="none">Pas encore noté</span>'}</td></tr>`).join('')}</tbody></table>
- ${d.fb.length?`<p class="note">Ressenti : ${d.fb.map(x=>`${x[0]} : ${esc(x[1])}`).join(' · ')}</p>`:''}`).join('');
+ if(carS===null)carS=si;const D=carnetRows()[carS];
+ const cell=v=>{if(!v)return '<span class="wc0">—</span>';const p=v.split(':');return p.length>1?`<b>${esc(p[0].trim())}</b><small>${esc(p.slice(1).join(':').trim())}</small>`:`<small>${esc(v)}</small>`};
+ const log=store.get('log',{});
+ $('carbody').innerHTML=`<div class="seg carseg">${S.map((s,i)=>`<button data-cs="${i}" aria-pressed="${i===carS}">${s.sh}</button>`).join('')}</div>
+ <div class="carhead"><h3>${D.ss.ti}</h3><span class="prog">S${wk+1} : ${D.n} / ${D.tot} faits</span></div>
+ <div class="crl">${D.rows.map(r=>`<div class="cr"><div class="crh"><b>${esc(r.name)}${r.ref?' <i class="star">★</i>':''}</b><small>Prévu ${esc(r.plan)}</small></div>
+ <div class="crw">${W.map((w,i)=>{const v=((log[`w${i}_${D.ss.id}`]||{})[r.id]||'').trim();return `<div class="wkc${i===wk?' cur':''}"><span class="wkl">${w.n}</span>${cell(v)}</div>`}).join('')}</div></div>`).join('')}</div>
+ ${D.fb.length?`<div class="crfb"><b>Ressenti</b>${D.fb.map(x=>`<p><span class="wkn">${x[0]}</span>${esc(x[1])}</p>`).join('')}</div>`:''}`;
+ $('carbody').querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{carS=+b.dataset.cs;renderCarnet()});
  showSync();
 }
 $('ccopy').onclick=async()=>{

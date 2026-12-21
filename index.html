@@ -237,6 +237,7 @@ details.tech .note,details.tech .alt{margin:6px 0 0}
 @media(min-width:900px){.exc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.exc>.fig{aspect-ratio:auto}}
 .card .why{display:none}
 .fb2{background:#fff;border-radius:16px;padding:14px 16px 16px;margin:12px 0 40px}.fb2 h3{font-size:22px}.fb2 textarea{width:100%;min-height:84px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;margin-top:8px;background:#fff}.fb2 .btn{width:100%;min-height:50px;font-size:17px}
+.sync{background:#fff;border-radius:16px;padding:14px 16px;margin:14px 0}.sync code{display:block;font-size:17px;font-weight:700;letter-spacing:.04em;background:var(--card);border-radius:10px;padding:10px 12px;margin:6px 0;user-select:all;word-break:break-all}.sync .okk{color:#1f9d6b;font-weight:700}.sync .off{color:var(--mute)}.sync details summary{cursor:pointer;color:var(--mute);font-weight:600;min-height:40px;display:flex;align-items:center}.sync .log{margin-top:4px}.sync .btn{margin:0}
 </style>
 </head>
 <body>
@@ -273,6 +274,7 @@ details.tech .note,details.tech .alt{margin:6px 0 0}
   <div class="shead"><div><h2>Mon carnet de charges</h2><p>Tes résultats notés, séance par séance.</p></div></div>
   <button class="btn" id="ccopy">Copier le carnet</button><span class="copied" id="ccpd"></span>
   <textarea id="ccbox" readonly hidden style="width:100%;min-height:160px;margin-top:10px;font-size:15px"></textarea>
+  <div id="sync" class="sync"></div>
   <div id="carbody"></div>
  </section>
 </main>
@@ -571,7 +573,8 @@ const dt=(w,off)=>{const d=new Date(start);d.setDate(d.getDate()+7*w+off);return
 const fmt=d=>d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
 const sfmt=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
 const today=new Date();today.setHours(0,0,0,0);
-const store={get(k,d){try{const v=localStorage.getItem('cm_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cm_'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem('cm_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cm_'+k,JSON.stringify(v));if(SYNCK.includes(k)){localStorage.setItem('cm_mtime',String(Date.now()));syncSoon()}}catch(e){}}};
+const SYNCK=['log','done','hidden','sent'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i);
 
@@ -620,7 +623,7 @@ function renderSess(){
    <h3><span class="ssl">${x.ss}</span>${e.n}${x.ref?' <i class="star" title="Exercice de référence">★</i>':''}</h3>
    <div class="pills"><span class="pl p1">${sets(x)} × ${x.r}</span><span class="pl p2">${x.w}</span><span class="pl p3">RIR ${rirOf(x)}</span>${x.p!=='—'?`<span class="pl p4">Repos ${x.p}</span>`:'<span class="pl p4">Enchaîne</span>'}</div>
    <details class="tech"><summary>Technique et alternative</summary><ul class="cues">${e.c.map(c=>`<li>${c}</li>`).join('')}</ul><p class="note">Tempo ${x.t} · ${e.m}</p><p class="alt"><b>Alternative :</b> ${e.alt}</p><button class="rm" data-rm="${x.e}">Retirer de la séance</button></details>
-   <div class="log"><label for="lg_${key}_${x.e}">Mon résultat</label><input id="lg_${key}_${x.e}" data-k="${x.e}" placeholder="${esc(x.w.split(',')[0])} : 12, 11, 10" value="${esc(L[x.e]||'')}">${ck(x.e)}</div>
+   <div class="log"><label for="lg_${key}_${x.e}">Mon résultat</label><input id="lg_${key}_${x.e}" data-k="${x.e}" placeholder="${esc(x.w.split(',')[0])} : 12, 11, 10" value="${esc(L[x.e]||preW(x.w))}">${ck(x.e)}</div>
    </div></article>`}).join('')+'</div>';
   if(HID.length)h+=`<div class="hid"><span class="note">Retirés :</span> ${HID.map(id=>`<button class="chip" data-rs="${id}">↺ ${byId[id].n}</button>`).join('')}</div>`;
  }
@@ -633,7 +636,7 @@ function renderSess(){
  $('m1').onclick=()=>{short=true;renderSess()};
  b.querySelectorAll('[data-k]').forEach(inp=>inp.addEventListener('input',()=>{const lg=store.get('log',{});lg[key]=lg[key]||{};lg[key][inp.dataset.k]=inp.value;store.set('log',lg)}));
  b.querySelectorAll('[data-rm],[data-rs]').forEach(bt=>bt.onclick=()=>{const all=store.get('hidden',{});const l=new Set(all[ss.id]||[]);bt.dataset.rm?l.add(bt.dataset.rm):l.delete(bt.dataset.rs);all[ss.id]=[...l];store.set('hidden',all);renderSess();if(bt.dataset.rm){const t=document.querySelector('.hid');if(t)t.scrollIntoView({block:'nearest'})}});
- b.querySelectorAll('.ck').forEach(bt=>bt.onclick=()=>{const all=store.get('done',{});all[key]=all[key]||{};const v=!all[key][bt.dataset.d];all[key][bt.dataset.d]=v;store.set('done',all);openId=v?null:bt.dataset.d;jump=true;renderSess()});
+ b.querySelectorAll('.ck').forEach(bt=>bt.onclick=()=>{const inp=b.querySelector(`[data-k="${bt.dataset.d}"]`);if(inp&&inp.value.trim()){const lg=store.get('log',{});lg[key]=lg[key]||{};lg[key][bt.dataset.d]=inp.value;store.set('log',lg)}const all=store.get('done',{});all[key]=all[key]||{};const v=!all[key][bt.dataset.d];all[key][bt.dataset.d]=v;store.set('done',all);openId=v?null:bt.dataset.d;jump=true;renderSess()});
  b.querySelectorAll('[data-open]').forEach(bt=>bt.onclick=()=>{openId=bt.dataset.open;jump=true;renderSess()});
  $('copy').onclick=()=>{
   const vals={};b.querySelectorAll('[data-k]').forEach(i=>vals[i.dataset.k]=i.value);
@@ -686,6 +689,36 @@ async function sendFeedback(key,txt,doc){
  }
 }
 
+/* ---------- Charge pré-remplie ---------- */
+function preW(w){const t=w.split(',')[0].trim();if(/poids du corps/i.test(t))return 'PDC : ';if(!/kg/.test(t))return '';return t+' : '}
+
+/* ---------- Carnet sauvegardé sur Firebase (document /carnets/{code}) ---------- */
+const FSB=`https://firestore.googleapis.com/v1/projects/vision-coach-3f660/databases/(default)/documents/carnets/`;
+const FKEY='AIzaSyBM34ssRDsF4kK-0R1yyhr_CTfLZSf42Q0';
+function syncCode(){let c=localStorage.getItem('cm_code');if(!c){const a=new Uint8Array(15);crypto.getRandomValues(a);c='VC'+[...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');localStorage.setItem('cm_code',c)}return c}
+function snap(){const o={};SYNCK.forEach(k=>o[k]=store.get(k,{}));return o}
+function applySnap(o){SYNCK.forEach(k=>{if(o&&o[k]!=null)localStorage.setItem('cm_'+k,JSON.stringify(o[k]))})}
+function mergeSnap(a,b){const out={};SYNCK.forEach(k=>{const x=a[k]||{},y=b[k]||{};if(k==='hidden'){out[k]=Object.keys(x).length?x:y;return}
+ const r=JSON.parse(JSON.stringify(y));for(const kk in x){if(r[kk]&&typeof x[kk]==='object'&&!Array.isArray(x[kk])){for(const f in x[kk]){if(x[kk][f]!==''&&x[kk][f]!=null)r[kk][f]=x[kk][f]}}else if(x[kk]!==''&&x[kk]!=null)r[kk]=x[kk]}out[k]=r});return out}
+let syncT=null,syncState='';
+function syncSoon(){clearTimeout(syncT);syncT=setTimeout(pushSync,1500)}
+async function pushSync(){try{const ts=localStorage.getItem('cm_mtime')||String(Date.now());
+ const r=await fetch(FSB+syncCode()+'?key='+FKEY,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(snap())},ts:{integerValue:ts}}})});
+ if(!r.ok)throw 0;localStorage.setItem('cm_synced',ts);syncState='ok'}catch(e){syncState='off'}showSync()}
+async function pullSync(merge){try{const r=await fetch(FSB+syncCode()+'?key='+FKEY);
+ if(r.status===404){await pushSync();return}if(!r.ok)throw 0;const d=await r.json();
+ const rts=+(d.fields.ts.integerValue||0),remote=JSON.parse(d.fields.data.stringValue||'{}'),lts=+(localStorage.getItem('cm_mtime')||0);
+ if(merge){applySnap(mergeSnap(snap(),remote));localStorage.setItem('cm_mtime',String(Date.now()));await pushSync()}
+ else if(rts>lts){applySnap(remote);localStorage.setItem('cm_mtime',String(rts));localStorage.setItem('cm_synced',String(rts));syncState='ok'}
+ else if(lts>rts)await pushSync();else syncState='ok';
+ rerender()}catch(e){syncState='off';showSync()}}
+function rerender(){const h=location.hash;if(h==='#carnet')renderCarnet();else if(h!=='#bibliotheque')renderSess();showSync()}
+function showSync(){const el=$('sync');if(!el)return;const c=syncCode();
+ el.innerHTML=`<div class="srow"><b>Sauvegarde en ligne</b><span class="${syncState==='ok'?'okk':'off'}">${syncState==='ok'?'Activée ✓':syncState==='off'?'Hors ligne':'…'}</span></div>
+ <p class="note">Ton code, à garder pour retrouver ton carnet sur un autre appareil :</p><code>${c.replace(/(.{4})/g,'$1 ').trim()}</code>
+ <details class="link"><summary>J'ai déjà un code</summary><div class="log"><input id="lnk" placeholder="VC…" aria-label="Code de sauvegarde"><button class="btn" id="lnkb">Relier</button></div></details>`;
+ $('lnkb').onclick=()=>{const v=$('lnk').value.replace(/\s/g,'');if(/^VC[a-z0-9]{15,}$/.test(v)){localStorage.setItem('cm_code',v);syncState='';pullSync(true)}else $('lnk').value='Code invalide'}}
+
 /* ---------- Bibliothèque ---------- */
 const G=['Tous','Pecs','Dos','Épaules','Bras','Jambes','Mollets et proprioception','Hanches et gainage','Mobilité'];
 const E=['Haltères','Banc','Élastiques','Kettlebell','Poids du corps','Tapis','Marche','Mur'];
@@ -721,6 +754,7 @@ function renderCarnet(){
  $('carbody').innerHTML=carnetRows().map(d=>`<div class="carhead"><h3>${d.ss.n} · ${d.ss.ti}</h3><span class="prog">Semaine ${wk+1} : ${d.n} / ${d.tot} faits</span></div>
  <table class="tb stack"><thead><tr><th>Exercice</th><th>Prévu</th><th>Mes notes</th></tr></thead><tbody>${d.rows.map(r=>`<tr><td data-l="Exercice">${esc(r.name)}${r.ref?' ★':''}</td><td data-l="Prévu">${esc(r.plan)}</td><td data-l="Mes notes">${r.notes.length?r.notes.map(x=>`<div><span class="wkn">${x[0]}</span>${esc(x[1])}</div>`).join(''):'<span class="none">Pas encore noté</span>'}</td></tr>`).join('')}</tbody></table>
  ${d.fb.length?`<p class="note">Ressenti : ${d.fb.map(x=>`${x[0]} : ${esc(x[1])}`).join(' · ')}</p>`:''}`).join('');
+ showSync();
 }
 $('ccopy').onclick=async()=>{
  const txt=['Carnet de charges, bloc 1'].concat(carnetRows().map(d=>`\n${d.ss.n} · ${d.ss.ti} (semaine ${wk+1} : ${d.n}/${d.tot} faits)\n`+d.rows.map(r=>`- ${r.name}${r.ref?' ★':''} (prévu ${r.plan}) : ${r.notes.length?r.notes.map(x=>x[0]+' '+x[1]).join(' | '):'pas noté'}`).join('\n')+(d.fb.length?`\nRessenti : ${d.fb.map(x=>x[0]+' '+x[1]).join(' | ')}`:''))).join('\n');
@@ -748,6 +782,7 @@ function route(){
 }
 addEventListener('hashchange',route);
 renderHero();route();
+pullSync(false);
 }
 </script>
 <script>

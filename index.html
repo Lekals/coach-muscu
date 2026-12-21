@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Coach muscu maison</title>
+<title>Vision Coach</title>
 <meta name="claude:search" content="Application de suivi de musculation à domicile : séances du bloc en cours, semaine par semaine, avec une figure animée pour chaque exercice qui suit le tempo. On y voit séries, reps, charge, tempo, repos et RIR, une version courte de chaque séance, un bouton pour cocher chaque exercice fait, un carnet de charges à copier, et une bibliothèque d'exercices filtrable par groupe et par matériel (haltères, banc, élastiques, kettlebell). Style carnet d'entraînement sportif, bleu nuit et corail.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3f4f7">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Coach muscu">
+<meta name="apple-mobile-web-app-title" content="Vision Coach">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -175,7 +175,7 @@ table.tb{width:100%;border-collapse:collapse;margin:8px 0 4px}
 /* ---- Design A : clair, cartes épurées ---- */
 body{background:var(--page)}
 header{background:var(--page);color:var(--ink)}
-.brand{color:var(--ink)}
+.brand{color:#111;font-size:26px;letter-spacing:.01em}.brand .bv{color:#111}
 nav.tabs a{color:var(--ink);background:#fff}
 nav.tabs a[aria-current=true]{background:var(--coral);color:#fff}
 .hero{grid-template-columns:minmax(0,1fr);padding-block:14px 6px;gap:8px}
@@ -236,13 +236,14 @@ details.tech .note,details.tech .alt{margin:6px 0 0}
 .chip{background:#fff}
 @media(min-width:900px){.exc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.exc>.fig{aspect-ratio:auto}}
 .card .why{display:none}
+.fb2{background:#fff;border-radius:16px;padding:14px 16px 16px;margin:12px 0 40px}.fb2 h3{font-size:22px}.fb2 textarea{width:100%;min-height:84px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;margin-top:8px;background:#fff}.fb2 .btn{width:100%;min-height:50px;font-size:17px}
 </style>
 </head>
 <body>
 <header>
  <div class="wrap">
   <div class="top">
-   <div class="brand">Coach muscu <b>maison</b></div>
+   <div class="brand"><span class="bv">Vision</span> <b>Coach</b></div>
    <nav class="tabs"><a href="#seances" id="t-seances">Séances</a><a href="#bibliotheque" id="t-lib">Bibliothèque</a><a href="#carnet" id="t-carnet">Carnet</a></nav>
   </div>
   <div class="hero" id="hero">
@@ -623,10 +624,10 @@ function renderSess(){
    </div></article>`}).join('')+'</div>';
   if(HID.length)h+=`<div class="hid"><span class="note">Retirés :</span> ${HID.map(id=>`<button class="chip" data-rs="${id}">↺ ${byId[id].n}</button>`).join('')}</div>`;
  }
- h+=`<details class="fb"><summary>Mon retour de séance</summary>
+ h+=`<div class="fb2"><h3>Mon retour de séance</h3>
  <textarea id="fb_${key}" data-k="_fb" placeholder="Énergie, douleur éventuelle, séries ratées…">${esc(L._fb||'')}</textarea>
- <button class="btn" id="copy">Copier pour le coach</button><span class="copied" id="cpd"></span>
- <textarea id="cpbox" readonly hidden></textarea></details>`;
+ <button class="btn" id="copy">Envoyer au coach</button><span class="copied" id="cpd"></span>
+ <textarea id="cpbox" readonly hidden></textarea></div>`;
  const b=$('sessbody');b.innerHTML=h;
  $('m0').onclick=()=>{short=false;renderSess()};
  $('m1').onclick=()=>{short=true;renderSess()};
@@ -638,7 +639,7 @@ function renderSess(){
   const vals={};b.querySelectorAll('[data-k]').forEach(i=>vals[i.dataset.k]=i.value);
   const txt=`${ss.n} (${sDay(wk,ss)} ${fmt(dt(wk,sOff(wk,ss)))}, semaine ${wk+1})${short?' · version courte':''}\n`+(short?'':exs.map(x=>`- ${byId[x.e].n} : ${vals[x.e]||'—'}`).join('\n')+'\n')+`Ressenti : ${vals._fb||'—'}`;
   const cp=$('cpd');
-  try{await navigator.clipboard.writeText(txt);cp.textContent='Copié. Colle-le dans la conversation.'}
+  try{await navigator.clipboard.writeText(txt);cp.textContent='Copié : colle-le dans le chat en attendant l\'envoi automatique.'}
   catch(e){const t=$('cpbox');t.hidden=false;t.value=txt;t.select();cp.textContent='Sélectionne le texte ci-dessous et copie-le.'}
  };
  watch();
@@ -656,12 +657,12 @@ function renderSub(ss,AJ,key,L){
   <details class="tech"><summary>Technique</summary><ul class="cues"><li>Bras tendus en bas, épaules basses</li><li>Poitrine vers la barre, descente en 2-3 s</li></ul></details>
   <div class="log"><label for="lg_${key}_tr">Mon résultat</label><input id="lg_${key}_tr" data-k="tr" placeholder="PDC : 10, 9 · +10 kg : 6, 5" value="${esc(L.tr||'')}"></div>
  </div></article>
- <details class="fb"><summary>Mon retour de séance</summary><textarea id="fb_${key}" data-k="_fb" placeholder="Énergie, douleur éventuelle…">${esc(L._fb||'')}</textarea>
- <button class="btn" id="copy">Copier pour le coach</button><span class="copied" id="cpd"></span><textarea id="cpbox" readonly hidden></textarea></details>`;
+ <div class="fb2"><h3>Mon retour de séance</h3><textarea id="fb_${key}" data-k="_fb" placeholder="Énergie, douleur éventuelle…">${esc(L._fb||'')}</textarea>
+ <button class="btn" id="copy">Envoyer au coach</button><span class="copied" id="cpd"></span><textarea id="cpbox" readonly hidden></textarea></div>`;
  b.querySelectorAll('[data-k]').forEach(inp=>inp.addEventListener('input',()=>{const lg=store.get('log',{});lg[key]=lg[key]||{};lg[key][inp.dataset.k]=inp.value;store.set('log',lg)}));
  $('copy').onclick=async()=>{const v=k=>b.querySelector(`[data-k="${k}"]`).value||'—';
   const txt=`${AJ.ti} (${ss.day} ${fmt(dt(wk,ss.off))}, semaine ${wk+1})\n- Tractions : ${v('tr')}\nRessenti : ${v('_fb')}`;const cp=$('cpd');
-  try{await navigator.clipboard.writeText(txt);cp.textContent='Copié. Colle-le dans la conversation.'}catch(e){const t=$('cpbox');t.hidden=false;t.value=txt;t.select();cp.textContent='Sélectionne le texte ci-dessous et copie-le.'}};
+  try{await navigator.clipboard.writeText(txt);cp.textContent='Copié : colle-le dans le chat en attendant l\'envoi automatique.'}catch(e){const t=$('cpbox');t.hidden=false;t.value=txt;t.select();cp.textContent='Sélectionne le texte ci-dessous et copie-le.'}};
 }
 
 /* ---------- Bibliothèque ---------- */
@@ -703,7 +704,7 @@ function renderCarnet(){
 $('ccopy').onclick=async()=>{
  const txt=['Carnet de charges, bloc 1'].concat(carnetRows().map(d=>`\n${d.ss.n} · ${d.ss.ti} (semaine ${wk+1} : ${d.n}/${d.tot} faits)\n`+d.rows.map(r=>`- ${r.name}${r.ref?' ★':''} (prévu ${r.plan}) : ${r.notes.length?r.notes.map(x=>x[0]+' '+x[1]).join(' | '):'pas noté'}`).join('\n')+(d.fb.length?`\nRessenti : ${d.fb.map(x=>x[0]+' '+x[1]).join(' | ')}`:''))).join('\n');
  const cp=$('ccpd');
- try{await navigator.clipboard.writeText(txt);cp.textContent='Copié. Colle-le dans la conversation.'}
+ try{await navigator.clipboard.writeText(txt);cp.textContent='Copié : colle-le dans le chat en attendant l\'envoi automatique.'}
  catch(e){const t=$('ccbox');t.hidden=false;t.value=txt;t.select();cp.textContent='Sélectionne le texte ci-dessous et copie-le.'}
 };
 

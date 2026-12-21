@@ -635,13 +635,13 @@ function renderSess(){
  b.querySelectorAll('[data-rm],[data-rs]').forEach(bt=>bt.onclick=()=>{const all=store.get('hidden',{});const l=new Set(all[ss.id]||[]);bt.dataset.rm?l.add(bt.dataset.rm):l.delete(bt.dataset.rs);all[ss.id]=[...l];store.set('hidden',all);renderSess();if(bt.dataset.rm){const t=document.querySelector('.hid');if(t)t.scrollIntoView({block:'nearest'})}});
  b.querySelectorAll('.ck').forEach(bt=>bt.onclick=()=>{const all=store.get('done',{});all[key]=all[key]||{};const v=!all[key][bt.dataset.d];all[key][bt.dataset.d]=v;store.set('done',all);openId=v?null:bt.dataset.d;jump=true;renderSess()});
  b.querySelectorAll('[data-open]').forEach(bt=>bt.onclick=()=>{openId=bt.dataset.open;jump=true;renderSess()});
- $('copy').onclick=async()=>{
+ $('copy').onclick=()=>{
   const vals={};b.querySelectorAll('[data-k]').forEach(i=>vals[i.dataset.k]=i.value);
-  const txt=`${ss.n} (${sDay(wk,ss)} ${fmt(dt(wk,sOff(wk,ss)))}, semaine ${wk+1})${short?' · version courte':''}\n`+(short?'':exs.map(x=>`- ${byId[x.e].n} : ${vals[x.e]||'—'}`).join('\n')+'\n')+`Ressenti : ${vals._fb||'—'}`;
-  const cp=$('cpd');
-  try{await navigator.clipboard.writeText(txt);cp.textContent='Copié : colle-le dans le chat en attendant l\'envoi automatique.'}
-  catch(e){const t=$('cpbox');t.hidden=false;t.value=txt;t.select();cp.textContent='Sélectionne le texte ci-dessous et copie-le.'}
+  const txt=`${ss.ti} (${sDay(wk,ss)} ${fmt(dt(wk,sOff(wk,ss)))}, semaine ${wk+1})${short?' · version courte':''}\n`+(short?'':exs.map(x=>`- ${byId[x.e].n} : ${vals[x.e]||'—'}`).join('\n')+'\n')+`Ressenti : ${vals._fb||'—'}`;
+  const ex={},pv={};exs.forEach(x=>{ex[byId[x.e].n]=vals[x.e]||'';pv[byId[x.e].n]=`${sets(x)} × ${x.r} · ${x.w} · RIR ${rirOf(x)}`});
+  sendFeedback(key,txt,{semaine:wk+1,seance:ss.id,titre:ss.ti,date:fmt(dt(wk,sOff(wk,ss))),court:short,exercices:short?{}:ex,prevu:short?{}:pv,ressenti:vals._fb||''});
  };
+ sentMark(key);
  watch();
  if(jump&&!short){jump=false;const c=b.querySelector('.exc');if(c)c.scrollIntoView({block:'start'})}
 }
@@ -660,9 +660,30 @@ function renderSub(ss,AJ,key,L){
  <div class="fb2"><h3>Mon retour de séance</h3><textarea id="fb_${key}" data-k="_fb" placeholder="Énergie, douleur éventuelle…">${esc(L._fb||'')}</textarea>
  <button class="btn" id="copy">Envoyer au coach</button><span class="copied" id="cpd"></span><textarea id="cpbox" readonly hidden></textarea></div>`;
  b.querySelectorAll('[data-k]').forEach(inp=>inp.addEventListener('input',()=>{const lg=store.get('log',{});lg[key]=lg[key]||{};lg[key][inp.dataset.k]=inp.value;store.set('log',lg)}));
- $('copy').onclick=async()=>{const v=k=>b.querySelector(`[data-k="${k}"]`).value||'—';
-  const txt=`${AJ.ti} (${ss.day} ${fmt(dt(wk,ss.off))}, semaine ${wk+1})\n- Tractions : ${v('tr')}\nRessenti : ${v('_fb')}`;const cp=$('cpd');
-  try{await navigator.clipboard.writeText(txt);cp.textContent='Copié : colle-le dans le chat en attendant l\'envoi automatique.'}catch(e){const t=$('cpbox');t.hidden=false;t.value=txt;t.select();cp.textContent='Sélectionne le texte ci-dessous et copie-le.'}};
+ $('copy').onclick=()=>{const v=k=>b.querySelector(`[data-k="${k}"]`).value||'';
+  const txt=`${AJ.ti} (${fmt(dt(wk,ss.off))}, semaine ${wk+1})\n- Tractions : ${v('tr')||'—'}\nRessenti : ${v('_fb')||'—'}`;
+  sendFeedback(key,txt,{semaine:wk+1,seance:ss.id+'_sub',titre:AJ.ti,date:fmt(dt(wk,ss.off)),court:false,exercices:{Tractions:v('tr')},prevu:{Tractions:'6 à 8 séries dures · PDC puis lest · RIR 1-2'},ressenti:v('_fb')});
+ };
+ sentMark(key);
+}
+
+/* ---------- Envoi des retours (Firebase Firestore, REST) ---------- */
+const FB={p:'vision-coach-3f660',k:'AIzaSyBM34ssRDsF4kK-0R1yyhr_CTfLZSf42Q0'};
+function fsVal(v){if(typeof v==='string')return{stringValue:v};if(typeof v==='number')return{integerValue:String(v)};if(typeof v==='boolean')return{booleanValue:v};
+ if(v&&typeof v==='object')return{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fsVal(x)]))}};return{nullValue:null}}
+function sentMark(key){const t=store.get('sent',{})[key];const cp=$('cpd');if(t&&cp){cp.textContent='Envoyé le '+new Date(t).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'. Ton coach ajuste la suite ce soir.';$('copy').textContent='Renvoyer une mise à jour'}}
+async function sendFeedback(key,txt,doc){
+ const bt=$('copy'),cp=$('cpd');bt.disabled=true;bt.textContent='Envoi…';
+ const data=Object.assign({cle:key,ts:new Date().toISOString(),source:location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')?'app':'claude'},doc);
+ try{
+  const r=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.p}/databases/(default)/documents/retours?key=${FB.k}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,fsVal(v)]))})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const all=store.get('sent',{});all[key]=data.ts;store.set('sent',all);bt.disabled=false;sentMark(key);
+ }catch(e){
+  bt.disabled=false;bt.textContent='Envoyer au coach';
+  try{await navigator.clipboard.writeText(txt);cp.textContent='Envoi impossible ici (hors ligne ?) : copié, colle-le dans le chat.'}
+  catch(e2){const t=$('cpbox');t.hidden=false;t.value=txt;t.select();cp.textContent='Envoi impossible : copie ce texte dans le chat.'}
+ }
 }
 
 /* ---------- Bibliothèque ---------- */

@@ -269,6 +269,7 @@ details.warm2,details.fb,.fb2,.sync,.adj,.short{border-radius:24px}
 .prog{color:var(--coral)}
 .short .fig{--fig:#1d1a18;--prop:#efcfb8;--card:#ffeee2;--shirt:#2f8f6a;--shirt2:#22704f;--shorts:#1d1a18;--shorts2:#000;--shoe:#1d1a18;--shoe2:#6f625a}
 .sync code{background:var(--card);border-radius:12px}
+.sessbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:6px}.sessbar button{padding:8px 10px;min-width:0}.sessbar button b,.sessbar button small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sessbar button b{font-size:15px}.sessbar button small{font-size:12.5px}
 </style>
 </head>
 <body>
@@ -551,7 +552,7 @@ const byId=Object.fromEntries(EX.map(e=>[e.id,e]));
 /* ---------- Programme ---------- */
 const RIRT={poly:['2-3','2','1-2','1','3-4'],iso:['2','1','1 (0 dernière série)','0-1','3-4'],leg:['2','2','1-2','1','3-4']};
 const S=[
- {id:'ven',off:0,n:'Séance 1',day:'Vendredi',ti:'Haut du corps A',dur:'environ 50 min',
+ {id:'ven',sh:'Haut A',off:0,n:'Séance 1',day:'Vendredi',ti:'Haut du corps A',dur:'environ 50 min',
   warm:'Rotations thoraciques 8 par côté, 2 × 15 écartés d\'élastique, 10 passages d\'épaules à l\'élastique, cercles de chevilles, équilibre sur une jambe yeux fermés 2 × 30 s par jambe, monster walk 15 pas par côté, puis 1 série légère de développé couché.',
   ex:[{e:'dc',s:4,r:'8-12',w:'28 kg',t:'3-1-1-0',p:'—',k:'poly',ref:1,ss:'A1'},
       {e:'ru',s:4,r:'8-12 /côté',w:'30 kg',t:'2-0-1-1',p:'90 s',k:'poly',ref:1,ss:'A2'},
@@ -561,7 +562,7 @@ const S=[
       {e:'ci',s:3,r:'10-15',w:'12 kg',t:'3-1-1-0',p:'60 s',k:'iso',ss:'C2'}],
   short:[['dc','ru','A1 + A2, 3 tours'],['di','tv','B1 + B2, 2 tours']],
   mot:'Le meilleur carnet de charges, c\'est celui qu\'on commence aujourd\'hui.'},
- {id:'dim',off:2,n:'Séance 2',day:'Dimanche',ti:'Jambes force et dos',dur:'environ 60-65 min',
+ {id:'dim',sh:'Jambes et dos',off:2,n:'Séance 2',day:'Dimanche',ti:'Jambes force et dos',dur:'environ 60-65 min',
   warm:'Mobilité cheville genou au mur 10 par côté, 90/90 de hanches 5 par côté, 10 ponts fessiers, 10 goblet squats légers, équilibre sur une jambe yeux fermés 2 × 30 s par jambe, éversion contre élastique 15 par pied (pied droit en priorité).',
   ex:[{e:'bs',s:3,r:'6-10 /jambe',w:'2 × 22 kg',t:'3-1-X-0 (montée rapide)',p:'2 min',k:'leg',ref:1,ss:'A'},
       {e:'sru',s:3,r:'8-12 /jambe',w:'26 kg, 1 haltère main opposée',t:'3-0-1-0',p:'90 s',k:'leg',ref:1,ss:'B'},
@@ -571,7 +572,7 @@ const S=[
       {e:'mg',s:3,r:'12-20 /jambe',w:'30 kg',t:'1-1-3-0',p:'60 s',k:'leg',ref:1,ss:'D2'}],
   short:[['bs','rp','Bulgare + rowing penché, 3 tours'],['sru','mg','Roumain unilatéral + mollets genou fléchi, 2 tours']],
   mot:'Chaque descente contrôlée ici, c\'est une descente de trail mieux encaissée.'},
- {id:'lun',off:3,n:'Séance 3',day:'Lundi',ti:'Haut du corps B',dur:'environ 60 min',
+ {id:'lun',sh:'Haut B',off:3,n:'Séance 3',day:'Lundi',ti:'Haut du corps B',dur:'environ 60 min',
   warm:'Chat-vache × 8, rotations thoraciques, 2 × 15 face pulls légers, 8 pompes lentes, pont fessier sur une jambe 12 par jambe, équilibre sur une jambe yeux fermés 2 × 30 s par jambe, puis 1 série légère de développé militaire.',
   ex:[{e:'dm',s:3,r:'8-12',w:'20 kg',t:'3-0-1-0',p:'—',k:'poly',ref:1,ss:'A1'},
       {e:'rpa',s:4,r:'8-12',w:'2 × 24 kg',t:'2-0-1-2',p:'90 s',k:'poly',ss:'A2'},
@@ -630,7 +631,7 @@ function renderHero(){
 }
 function renderSess(){
  const ss=S[si];
- $('sessbar').innerHTML=S.map((s,i)=>[i,sOff(wk,s)]).sort((a,b)=>a[1]-b[1]).map(([i])=>{const s=S[i];return `<button id="s${i}" aria-pressed="${i===si}"><b>${sTi(wk,s)}</b><small>${fmt(dt(wk,sOff(wk,s)))}</small></button>`}).join('');
+ $('sessbar').innerHTML=S.map((s,i)=>[i,sOff(wk,s)]).sort((a,b)=>a[1]-b[1]).map(([i])=>{const s=S[i];return `<button id="s${i}" aria-pressed="${i===si}"><b>${adj(wk,s).sub?adj(wk,s).ti:s.sh}</b><small>${fmt(dt(wk,sOff(wk,s)))}</small></button>`}).join('');
  S.forEach((s,i)=>$('s'+i).onclick=()=>{si=i;openId=null;renderSess()});
  const log=store.get('log',{});const key=`w${wk}_${ss.id}`;const L=log[key]||{};const D=(store.get('done',{})[key])||{};
  const HID=store.get('hidden',{})[ss.id]||[];const exs=ss.ex.filter(x=>!HID.includes(x.e));

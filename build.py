@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Assemble Vision Coach à partir de src/.
+  python3 build.py            -> index.html (app installée, GitHub Pages) et nouvelle version du cache de sw.js
+  python3 build.py apercu X   -> X, même page sans les fichiers PWA (artefact claude.ai)"""
+import base64,hashlib,pathlib,re,sys
+R=pathlib.Path(__file__).parent;S=R/'src';rd=lambda n:(S/n).read_text()
+font=lambda f,n,w:"@font-face{font-family:'%s';font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"%(n,w,base64.b64encode((S/f).read_bytes()).decode())
+css=font('sans.woff2','Sofia Sans','400 900')+'\n'+font('cond.woff2','Sofia Sans Extra Condensed','600 900')+'\n'+re.sub(r'^/\* Polices.*\n','',rd('style.css'))
+js='\n'.join(rd(n) for n in ('programme.js','poses.js','athlete.js','app.js')).replace("if(typeof module!=='undefined')module.exports=POSES;\n",'')
+def page(pwa):
+    head='''<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vision Coach</title>
+<meta name="claude:search" content="Application de musculation à domicile, en français, pensée pour smartphone. Un athlète 3D animé montre chaque exercice au bon tempo, avec les muscles travaillés allumés en orange. On suit la séance en plein écran, on note charges et répétitions, on envoie son ressenti, on consulte un carnet de charges et une bibliothèque d'exercices avec haltères, banc, élastiques et kettlebell.">
+<meta name="theme-color" content="#a9d3f2">
+'''
+    if pwa: head+='''<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vision Coach">
+'''
+    end="\n<script>\nif('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}\n</script>" if pwa else ''
+    return head+'<style>\n'+css+'</style>\n</head>\n'+rd('page.html')+'<script>\n{\n'+js+'\n}\n</script>'+end+'\n</body>\n</html>\n'
+if len(sys.argv)>2 and sys.argv[1]=='apercu': pathlib.Path(sys.argv[2]).write_text(page(False))
+else:
+    p=page(True);(R/'index.html').write_text(p);v=hashlib.sha1(p.encode()).hexdigest()[:8]
+    w=(R/'sw.js').read_text();(R/'sw.js').write_text(re.sub(r"const CACHE = '[^']*'",f"const CACHE = 'coach-{v}'",w));print('index.html',len(p)//1024,'Ko, cache coach-'+v)

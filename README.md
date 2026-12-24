@@ -1,6 +1,25 @@
 # Vision Coach
 
-Application web (PWA) de séances de musculation à domicile : séances du bloc en cours, figures animées, carnet de charges et bibliothèque d'exercices.
+Application web (PWA) de musculation à domicile : séances du bloc en cours, athlète 3D animé, carnet de charges et bibliothèque d'exercices.
 
 Installation sur Android : ouvrir le site dans Chrome, menu ⋮ puis « Installer l'application ».
-Le carnet est enregistré sur le téléphone (localStorage).
+Le carnet est enregistré sur le téléphone (localStorage) et sauvegardé en ligne par code.
+
+## Modifier l'app
+
+`index.html` est généré : ne pas le modifier à la main. Les sources sont dans `src/`.
+
+| Fichier | Contenu |
+|---|---|
+| `src/programme.js` | Exercices, séances, charges prévues (`w`), semaines, reports (`ADJ`). Le seul fichier à toucher pour ajuster le programme. |
+| `src/poses.js` | Mouvement de l'athlète pour chaque exercice, matériel, muscles allumés, angle de vue |
+| `src/athlete.js` | Moteur 3D : corps, squelette, rendu WebGL |
+| `src/app.js` | Écrans, saisie, envoi au coach, sauvegarde |
+| `src/style.css`, `src/page.html` | Styles et structure |
+
+Après une modification :
+
+    python3 build.py                  # index.html + version du cache de sw.js
+    python3 build.py apercu out.html  # même page pour l'artefact claude.ai
+
+Un nouvel exercice a besoin d'une ligne dans `LIB` (programme.js) et d'une pose du même identifiant (poses.js).

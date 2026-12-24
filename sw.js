@@ -1,5 +1,5 @@
 // Service worker : l'app marche hors ligne et se met à jour toute seule.
-const CACHE = 'coach-v9';
+const CACHE = 'coach-52c20578';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {

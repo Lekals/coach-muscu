@@ -235,6 +235,8 @@ nav.tabs a[aria-current=true] svg{stroke:#e8420a}
    PROGRAMME : le seul fichier à modifier pour ajuster charges, reps, séances et calendrier.
    LIB  : exercices [id, nom, groupe, matériel, muscles, intérêt, consignes, alternative, tempo de l'animation]
    S    : séances (w = charge prévue, pré-remplie dans l'app) · W : semaines · ADJ : reports et remplacements
+   Remplacer un exercice en cours de bloc : garder l'ancien avec fin:2 (dernière semaine, S2) et par:'rd' (son remplaçant),
+   ajouter le nouveau avec deb:3 (première semaine, S3). L'historique du carnet reste ainsi complet.
    Après modification : python3 build.py (voir README.md).
    ============================================================ */
 /* ---------- Bibliothèque (programme corrigé v2, 17 déc. 2026) ---------- */
@@ -260,6 +262,8 @@ const LIB=[
  ['bf','Barre au front haltères','Bras','Banc,Haltères','Triceps','Variante.','Coudes fixes; Haltères qui descendent à côté de la tête','Extension nuque une haltère.',[3,.4,1,.4]],
  ['bs','Split squat bulgare','Jambes','Banc,Haltères','Quadriceps, fessiers','Référence jambes, unilatéral lourd.','Pied arrière sur le banc; Descente droite, montée rapide','Fente arrière.',[3,1,.7,.3]],
  ['sru','Soulevé de terre roumain unilatéral','Jambes','Haltères,Kettlebell','Ischios, fessiers','Référence chaîne postérieure, les ischios du coureur.','Jambe arrière et buste d\'un bloc; Hanches parallèles au sol','Roumain sur 2 jambes.',[3,.3,1,.4]],
+ ['rd','Soulevé de terre roumain','Jambes','Haltères','Ischios, fessiers, lombaires','Référence chaîne postérieure, stable donc plus lourd.','Hanches loin derrière, genoux souples et fixes; Dos plat, haltères au ras des jambes; Descends jusqu\'à l\'étirement des ischios','Hip thrust sur une jambe.',[3,.3,1,.4]],
+ ['fa','Fente arrière haltères','Jambes','Haltères','Quadriceps, fessiers','Unilatéral lourd, freinage utile en descente.','Grand pas en arrière, sans bruit; Descente 3 s, genou arrière près du sol; Pousse dans le talon avant','Split squat bulgare.',[3,.3,1,.4]],
  ['sd','Step-down lent depuis le banc','Jambes','Banc,Poids du corps','Quadriceps en excentrique','Préparation aux descentes, en complément des vraies descentes.','Descente 3 s; Le talon libre effleure le sol','Fente arrière lente.',[3,.2,1,.4]],
  ['st','Step-up sur le banc','Jambes','Banc,Haltères','Quadriceps, fessiers','Montée rapide sans saut (remplace la pliométrie).','Pousse sur le pied posé sur le banc; Pas d\'élan de la jambe d\'appui','Split squat bulgare.',[.8,.4,2.5,.4]],
  ['gs','Goblet squat','Jambes','Kettlebell,Haltères','Quadriceps, fessiers','Montée rapide, échauffement.','Talons au sol; Genoux dans l\'axe des pieds','Squat tempo au poids du corps.',[3,.5,.8,.4]],
@@ -304,12 +308,14 @@ const S=[
  {id:'dim',sh:'Jambes',off:2,n:'Séance 2',day:'Dimanche',ti:'Jambes force et dos',dur:'environ 60-65 min',
   warm:'Mobilité cheville genou au mur 10 par côté, 90/90 de hanches 5 par côté, 10 ponts fessiers, 10 goblet squats légers, équilibre sur une jambe yeux fermés 2 × 30 s par jambe, éversion contre élastique 15 par pied (pied droit en priorité).',
   ex:[{e:'bs',s:3,r:'6-10 /jambe',w:'2 × 16 kg',t:'3-1-X-0 (montée rapide)',p:'2 min',k:'leg',ref:1,ss:'A'},
-      {e:'sru',s:3,r:'8-12 /jambe',w:'26 kg, 1 haltère main opposée',t:'3-0-1-0',p:'90 s',k:'leg',ref:1,ss:'B'},
+      {e:'sru',s:3,r:'8-12 /jambe',w:'26 kg, 1 haltère main opposée',t:'3-0-1-0',p:'90 s',k:'leg',ref:1,ss:'B',fin:2,par:'rd'},
+      {e:'rd',s:3,r:'8-12',w:'2 × 24 kg',t:'3-0-1-0',p:'90 s',k:'leg',ref:1,ss:'B',deb:3},
       {e:'rp',s:3,r:'8-12',w:'2 × 26 kg',t:'2-0-1-1',p:'—',k:'poly',ss:'C1'},
-      {e:'sd',s:3,r:'8-12 /jambe',w:'2 × 8 kg',t:'3-0-1-0',p:'90 s',k:'leg',ss:'C2'},
+      {e:'sd',s:3,r:'8-12 /jambe',w:'2 × 8 kg',t:'3-0-1-0',p:'90 s',k:'leg',ss:'C2',fin:2,par:'fa'},
+      {e:'fa',s:3,r:'8-12 /jambe',w:'2 × 18 kg',t:'3-0-1-0',p:'90 s',k:'leg',ss:'C2',deb:3},
       {e:'po',s:3,r:'10-15',w:'26 kg',t:'3-1-1-0',p:'—',k:'iso',ss:'D1'},
       {e:'mg',s:3,r:'12-20 /jambe',w:'26 kg',t:'1-1-3-0',p:'60 s',k:'leg',ref:1,ss:'D2'}],
-  short:[['bs','rp','Bulgare + rowing penché, 3 tours'],['sru','mg','Roumain unilatéral + mollets genou fléchi, 2 tours']],
+  short:[['bs','rp','Bulgare + rowing penché, 3 tours'],['rd','mg','Roumain + mollets genou fléchi, 2 tours']],
   mot:'Chaque descente contrôlée ici, c\'est une descente de trail mieux encaissée.'},
  {id:'lun',sh:'Haut B',off:3,n:'Séance 3',day:'Lundi',ti:'Haut du corps B',dur:'environ 60 min',
   warm:'Chat-vache × 8, rotations thoraciques, 2 × 15 face pulls légers, 8 pompes lentes, pont fessier sur une jambe 12 par jambe, équilibre sur une jambe yeux fermés 2 × 30 s par jambe, puis 1 série légère de développé militaire.',
@@ -388,6 +394,8 @@ bf:{b:{...lie,g:'n',ep:[.9,.5,.12]},k:[{h:[97,62],hz:14},{h:[74,74],hz:14},{h:[6
 /* ---- Jambes ---- */
 bs:{one:1,b:{t:-80,f:[150,154],ff:[67,117],ffa:164,fz:8,g:FW,hr:[1,-54,4]},k:[{p:[125,86]},{p:[119,119]}],pr:[{b:'bench',x1:22,x2:74,y:124}],w:'nf',yaw:32,pitch:10,m:[['qua','fes'],['isc','add']]},
 sru:{one:1,b:{f:[121,154],g:FW,fz:4,ffz:6,hr:[0,-54]},k:[{p:[120,80],t:-90,ff:[110,148],ffa:20,fhr:[4,-53,1]},{p:[109,84],t:-6,ff:[36,88],ffa:88,fhr:[2,-54,0],hd:-10}],w:'f',yaw:-24,pitch:13,m:[['isc','fes'],['lom']]},
+rd:{b:{f:[120,154],fz:9,g:IN,ep:[-.6,-.2,1]},k:[{p:[120,80.5],t:-90,hr:[11,-50,-3]},{p:[99,87],t:-14,hr:[-13,-51,-3],hd:-10}],w:'nf',yaw:-32,pitch:13,m:[['isc','fes'],['lom']]},
+fa:{one:1,b:{f:[132,154],g:FW,fz:8,ffz:8,hr:[1,-53,8]},k:[{p:[130,80.5],t:-90,ff:[128,154],ffa:0},{p:[116,95],t:-85,ff:[92,143],ffa:30},{p:[101,117],t:-80,ff:[57,146.5],ffa:70}],w:'nf',yaw:32,pitch:10,m:[['qua','fes'],['isc','add']]},
 sd:{one:1,b:{f:[118,130],g:FW,fz:8,ffz:10,hr:[1,-54,4]},k:[{p:[117,56],t:-88,ff:[139,121],ffa:4},{p:[107,92],t:-72,ff:[146,152],ffa:-14}],pr:[{b:'box',x1:82,x2:136,y:136,z:12,d:28}],floors:[24],w:'nf',yaw:34,pitch:11,m:[['qua'],['fes','mfe']]},
 st:{one:1,b:{f:[146,118],g:FW,fz:8,hr:[1,-54,4]},k:[{p:[112,88],t:-76,ff:[104,154],ffa:0},{p:[142,45],t:-88,ff:[128,108],ffa:26}],pr:[{b:'bench',x1:118,x2:196,y:124}],w:'nf',yaw:-30,pitch:10,m:[['qua','fes'],['isc']]},
 gs:{b:{f:[120,154],fz:14,fy:18,kp:[1,0,.42],hb:[20,-13],hz:4,g:UP,ep:[-.2,-1,.35]},k:[{p:[118,80],t:-90},{p:[98,123],t:-62}],w:'kb',yaw:42,pitch:9,m:[['qua','fes'],['add']]},
@@ -920,9 +928,9 @@ const rirOf=x=>x.rir||(wk===0&&x.rir1)||RIRT[x.k][wk];
 const sets=x=>{let s=x.s;if(x.sx)return s;if((wk===2||wk===3)&&x.ref)s+=1;if(wk===4)s=Math.max(2,Math.round(s*.55));return s};
 const hidOf=s=>store.get('hidden',{})[s.id]||[];
 /* Exercices de la séance affichée. En version courte : ceux des circuits, avec le nombre de tours. */
-function exsOf(w=wk,s=S[si],sh=short){const A=adj(w,s);if(A.sub)return A.ex;const H=hidOf(s),all=s.ex.filter(x=>!H.includes(x.e));
+function exsOf(w=wk,s=S[si],sh=short){const A=adj(w,s);if(A.sub)return A.ex;const H=hidOf(s),all=s.ex.filter(x=>!H.includes(x.e)&&w+1>=(x.deb||1)&&w+1<=(x.fin||9));
  if(!sh)return all;
- return s.short.flatMap(([a,b,t])=>{const n=+(t.match(/(\d+) tours/)||[0,3])[1];return [a,b].map(id=>all.find(x=>x.e===id)).filter(Boolean).map(x=>Object.assign({},x,{s:n,sx:String(n),tour:1}))})}
+ return s.short.flatMap(([a,b,t])=>{const n=+(t.match(/(\d+) tours/)||[0,3])[1];return [a,b].map(id=>all.find(x=>x.e===id||x.par===id)).filter(Boolean).map(x=>Object.assign({},x,{s:n,sx:String(n),tour:1}))})}
 const hasShort=(w,s)=>!adj(w,s).sub;
 const nSets=x=>x.sx||sets(x);
 const kgOf=x=>{const [a,...b]=x.w.split(',');return {m:a.trim(),n:x.wx||b.join(',').trim()}};
@@ -965,7 +973,7 @@ function loop(ms){requestAnimationFrame(loop);const d=ms-lastF;if(d<15)return;la
 /* Vignettes fixes, dessinées une à une quand elles deviennent visibles */
 const TH=new Map(),tq=[];
 const tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tio.unobserve(e.target);tq.push(e.target)}}),{rootMargin:'300px'});
-const TU={el:1,ob:1,ru:1,rp:1,rpa:1,tv:1,re:1,fp:1,bs:1,sru:1,sd:1,gs:1,bd:1,dbg:1,rt:1,pp2:.6,ci:.7,cm:1,ht:0,pf:0,mu:0,mg:0,st:.8,dm:.5,mc:1,ev:1,se:1,mw:1,ec:.8,en:1,bf:1,po:1,cv:0,cop:0,plat:0};
+const TU={el:1,ob:1,ru:1,rp:1,rpa:1,tv:1,re:1,fp:1,bs:1,sru:1,rd:1,fa:1,sd:1,gs:1,bd:1,dbg:1,rt:1,pp2:.6,ci:.7,cm:1,ht:0,pf:0,mu:0,mg:0,st:.8,dm:.5,mc:1,ev:1,se:1,mw:1,ec:.8,en:1,bf:1,po:1,cv:0,cop:0,plat:0};
 function thumbs(){const c=tq.shift();if(!c)return;if(!c.isConnected)return thumbs();const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5),w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||!h)return;
  c.width=w;c.height=h;const id=c.dataset.th,t=c.dataset.t,k=[id,t,w,h].join(),x=c.getContext('2d');if(TH.has(k)){x.drawImage(TH.get(k),0,0);return}
  if(ATH.draw(x,id,TU[id]??.5,{tint:ATH.hex(TINT[t]),pad:{x:.03,t:.04,b:.05,min:w<260?200:260}})){const m=document.createElement('canvas');m.width=w;m.height=h;m.getContext('2d').drawImage(c,0,0);TH.set(k,m)}}

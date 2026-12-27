@@ -35,9 +35,9 @@ const rirOf=x=>x.rir||(wk===0&&x.rir1)||RIRT[x.k][wk];
 const sets=x=>{let s=x.s;if(x.sx)return s;if((wk===2||wk===3)&&x.ref)s+=1;if(wk===4)s=Math.max(2,Math.round(s*.55));return s};
 const hidOf=s=>store.get('hidden',{})[s.id]||[];
 /* Exercices de la séance affichée. En version courte : ceux des circuits, avec le nombre de tours. */
-function exsOf(w=wk,s=S[si],sh=short){const A=adj(w,s);if(A.sub)return A.ex;const H=hidOf(s),all=s.ex.filter(x=>!H.includes(x.e));
+function exsOf(w=wk,s=S[si],sh=short){const A=adj(w,s);if(A.sub)return A.ex;const H=hidOf(s),all=s.ex.filter(x=>!H.includes(x.e)&&w+1>=(x.deb||1)&&w+1<=(x.fin||9));
  if(!sh)return all;
- return s.short.flatMap(([a,b,t])=>{const n=+(t.match(/(\d+) tours/)||[0,3])[1];return [a,b].map(id=>all.find(x=>x.e===id)).filter(Boolean).map(x=>Object.assign({},x,{s:n,sx:String(n),tour:1}))})}
+ return s.short.flatMap(([a,b,t])=>{const n=+(t.match(/(\d+) tours/)||[0,3])[1];return [a,b].map(id=>all.find(x=>x.e===id||x.par===id)).filter(Boolean).map(x=>Object.assign({},x,{s:n,sx:String(n),tour:1}))})}
 const hasShort=(w,s)=>!adj(w,s).sub;
 const nSets=x=>x.sx||sets(x);
 const kgOf=x=>{const [a,...b]=x.w.split(',');return {m:a.trim(),n:x.wx||b.join(',').trim()}};
@@ -80,7 +80,7 @@ function loop(ms){requestAnimationFrame(loop);const d=ms-lastF;if(d<15)return;la
 /* Vignettes fixes, dessinées une à une quand elles deviennent visibles */
 const TH=new Map(),tq=[];
 const tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tio.unobserve(e.target);tq.push(e.target)}}),{rootMargin:'300px'});
-const TU={el:1,ob:1,ru:1,rp:1,rpa:1,tv:1,re:1,fp:1,bs:1,sru:1,sd:1,gs:1,bd:1,dbg:1,rt:1,pp2:.6,ci:.7,cm:1,ht:0,pf:0,mu:0,mg:0,st:.8,dm:.5,mc:1,ev:1,se:1,mw:1,ec:.8,en:1,bf:1,po:1,cv:0,cop:0,plat:0};
+const TU={el:1,ob:1,ru:1,rp:1,rpa:1,tv:1,re:1,fp:1,bs:1,sru:1,rd:1,fa:1,sd:1,gs:1,bd:1,dbg:1,rt:1,pp2:.6,ci:.7,cm:1,ht:0,pf:0,mu:0,mg:0,st:.8,dm:.5,mc:1,ev:1,se:1,mw:1,ec:.8,en:1,bf:1,po:1,cv:0,cop:0,plat:0};
 function thumbs(){const c=tq.shift();if(!c)return;if(!c.isConnected)return thumbs();const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5),w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||!h)return;
  c.width=w;c.height=h;const id=c.dataset.th,t=c.dataset.t,k=[id,t,w,h].join(),x=c.getContext('2d');if(TH.has(k)){x.drawImage(TH.get(k),0,0);return}
  if(ATH.draw(x,id,TU[id]??.5,{tint:ATH.hex(TINT[t]),pad:{x:.03,t:.04,b:.05,min:w<260?200:260}})){const m=document.createElement('canvas');m.width=w;m.height=h;m.getContext('2d').drawImage(c,0,0);TH.set(k,m)}}

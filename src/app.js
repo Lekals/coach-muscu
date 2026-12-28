@@ -5,7 +5,10 @@ const $=i=>document.getElementById(i),$$=(s,r=document)=>[...r.querySelectorAll(
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- Calendrier ---------- */
-const adj=(w,s)=>(ADJ[w]||{})[s.id]||{};
+/* Séance de rechange (s.alt) : choisie dans l'app semaine par semaine, sauf si ADJ impose déjà un remplacement */
+const baseKey=(w,s)=>`w${w}_${s.id}`;
+const canSwap=(w,s)=>!!s.alt&&!((ADJ[w]||{})[s.id]||{}).sub;
+const adj=(w,s)=>{const A=(ADJ[w]||{})[s.id]||{};return canSwap(w,s)&&store.get('swap',{})[baseKey(w,s)]?{...A,...s.alt,sub:1,alt:1}:A};
 const sOff=(w,s)=>adj(w,s).off??s.off;
 const sDay=(w,s)=>adj(w,s).day||s.day;
 const sTi=(w,s)=>adj(w,s).sub?adj(w,s).ti:s.ti;
@@ -18,7 +21,7 @@ const sfmt=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
 const today=new Date();today.setHours(0,0,0,0);
 
 /* ---------- Stockage local (clés cm_*, inchangées depuis la première version) ---------- */
-const SYNCK=['log','done','hidden','sent'];
+const SYNCK=['log','done','hidden','sent','swap'];
 const store={get(k,d){try{const v=localStorage.getItem('cm_'+k);return v?JSON.parse(v):d}catch(e){return d}},
  set(k,v){try{localStorage.setItem('cm_'+k,JSON.stringify(v));if(SYNCK.includes(k)){localStorage.setItem('cm_mtime',String(Date.now()));syncSoon()}}catch(e){}}};
 const put=(k,key,f,v)=>{const a=store.get(k,{});a[key]=a[key]||{};a[key][f]=v;store.set(k,a)};
@@ -32,15 +35,16 @@ const hot=window.claude?.hot;
 if(hot?.data&&typeof hot.data.wk==='number'){wk=hot.data.wk;si=hot.data.si;short=!!hot.data.short}
 hot?.snapshot?.(()=>({wk,si,short}));
 
-const keyOf=(w=wk,s=S[si])=>`w${w}_${s.id}`;
+const altKey=(w,s)=>baseKey(w,s)+'_alt';
+const keyOf=(w=wk,s=S[si])=>adj(w,s).alt?altKey(w,s):baseKey(w,s);
 const rirOf=x=>x.rir||(wk===0&&x.rir1)||RIRT[x.k][wk];
 const sets=x=>{let s=x.s;if(x.sx)return s;if((wk===2||wk===3)&&x.ref)s+=1;if(wk===4)s=Math.max(2,Math.round(s*.55));return s};
 const hidOf=s=>store.get('hidden',{})[s.id]||[];
 /* Exercices de la séance affichée. En version courte : ceux des circuits, avec le nombre de tours. */
-function exsOf(w=wk,s=S[si],sh=short){const A=adj(w,s);if(A.sub)return A.ex;const H=hidOf(s),all=s.ex.filter(x=>!H.includes(x.e)&&w+1>=(x.deb||1)&&w+1<=(x.fin||9));
+function exsOf(w=wk,s=S[si],sh=short){const A=adj(w,s);if(A.sub&&!(sh&&A.short))return A.ex;const H=hidOf(s),all=A.sub?A.ex:s.ex.filter(x=>!H.includes(x.e)&&w+1>=(x.deb||1)&&w+1<=(x.fin||9));
  if(!sh)return all;
- return s.short.flatMap(([a,b,t])=>{const n=+(t.match(/(\d+) tours/)||[0,3])[1];return [a,b].map(id=>all.find(x=>x.e===id||x.par===id)).filter(Boolean).map(x=>Object.assign({},x,{s:n,sx:String(n),tour:1}))})}
-const hasShort=(w,s)=>!adj(w,s).sub;
+ return (A.short||s.short).flatMap(([a,b,t],i)=>{const n=+(t.match(/(\d+) tours/)||[0,3])[1];return [a,b].map(id=>all.find(x=>x.e===id||x.par===id)).filter(Boolean).map(x=>Object.assign({},x,{s:n,sx:String(n),tour:1,ss:A.sub?'AB'[i]:x.ss}))})}
+const hasShort=(w,s)=>!adj(w,s).sub||!!adj(w,s).short;
 const nSets=x=>x.sx||sets(x);
 const kgOf=x=>{const [a,...b]=x.w.split(',');return {m:a.trim(),n:x.wx||b.join(',').trim()}};
 /* Enchaînement : « A1 » puis « A2 » se font sans repos entre les deux */
@@ -55,7 +59,7 @@ function parseLog(v,x){v=(v||'').trim();if(!v)return {load:preW(x.w),reps:[]};
 const joinLog=o=>o.load+' : '+o.reps.map(r=>r.trim()).filter(Boolean).join(', ');
 const stepKg=(l,d)=>l.replace(/(\d+(?:[.,]\d+)?)(\s*kg)/,(m,n,k)=>String(Math.max(1,parseFloat(n.replace(',','.'))+d)).replace('.',',')+k);
 /* Dernier résultat noté avant la semaine affichée */
-function lastLog(id){const log=store.get('log',{});for(let w=wk-1;w>=0;w--)for(const s of S){const v=((log[`w${w}_${s.id}`]||{})[id]||'').trim();if(v&&!/:$/.test(v))return [W[w].n,v]}return null}
+function lastLog(id){const log=store.get('log',{});for(let w=wk-1;w>=0;w--)for(const s of S)for(const k of [baseKey(w,s),altKey(w,s)]){const v=((log[k]||{})[id]||'').trim();if(v&&!/:$/.test(v))return [W[w].n,v]}return null}
 
 /* ---------- Scènes 3D ---------- */
 const TINT={ven:'#a9d3f2',dim:'#a5dcbf',lun:'#cbc4f3'},GT={Pecs:'ven',Dos:'ven','Épaules':'lun',Bras:'lun',Jambes:'dim','Mollets et proprioception':'dim','Hanches et gainage':'dim','Mobilité':'lun'};
@@ -113,7 +117,7 @@ function renderHome(){
  const h=$('home');h.className='view t-'+s.id;
  h.innerHTML=`<header class="hero stagebg"><div class="top"><div class="logo">Vision <b>Coach</b></div><span class="mutei"><b>${W[wk].n}</b> du bloc 1</span></div>
  <div class="days" role="group" aria-label="Séances de la semaine">${order.map(([i])=>`<button data-si="${i}" aria-pressed="${i===si}"><b>${adj(wk,S[i]).sub?adj(wk,S[i]).sh||adj(wk,S[i]).ti:S[i].sh}</b><small>${fmt(dt(wk,sOff(wk,S[i])))}</small>${isDone(i)?`<span class="dn tick on">${CK}</span><span class="sr">faite</span>`:''}</button>`).join('')}</div>
- <h1>${esc(sTi(wk,s))}</h1><p class="when">${when}, ${(short?'25 min':(A.dur||s.dur)).replace('environ ','')}${s.day!==sDay(wk,s)?' (reportée)':''}</p>
+ <h1>${esc(sTi(wk,s))}</h1><p class="when">${when}, ${(short?'25 min':(A.dur||s.dur)).replace('environ ','')}${s.day!==sDay(wk,s)?' (reportée)':''}</p>${canSwap(wk,s)?`<button class="swap" id="swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>${A.alt?s.alt.back:s.alt.go}</button>`:''}
  <div class="cv"><canvas id="hcv" role="img" aria-label="Démonstration : ${esc(byId[lead].n)}"></canvas></div>
  <div class="act">${hasShort(wk,s)?`<div class="seg" role="group" aria-label="Durée"><button data-sh="0" aria-pressed="${!short}">Complète</button><button data-sh="1" aria-pressed="${short}">Courte, 25 min</button></div>`:''}
  <button class="go" id="start">${n===0?'Commencer la séance':n<L.length?`Reprendre (${n} sur ${L.length})`:'Revoir la séance'}</button></div></header>
@@ -134,6 +138,7 @@ function renderHome(){
  $$('[data-sh]',h).forEach(b=>b.onclick=()=>{short=b.dataset.sh==='1';renderHome()});
  $$('[data-go]',h).forEach(b=>b.onclick=()=>openPlay(+b.dataset.go));
  $$('[data-rs]',h).forEach(b=>b.onclick=()=>{const a=store.get('hidden',{});a[s.id]=(a[s.id]||[]).filter(x=>x!==b.dataset.rs);store.set('hidden',a);const y=scrollY;renderHome();scrollTo(0,y)});
+ if($('swap'))$('swap').onclick=()=>{const a=store.get('swap',{});a[baseKey(wk,s)]=!A.alt;store.set('swap',a);renderHome();$('swap').focus({focusVisible:false})};
  $('start').onclick=()=>{const i=L.findIndex(x=>!D[x.e]);openPlay(i<0?0:i)};
  $('fbgo').onclick=()=>openPlay(L.length);
  const old=homeS;if(old)old.end();homeS=new Scene($('hcv'),{pad:{x:.04,t:.04,b:.08,min:330}});homeS.set(lead,s.id);if(old&&old.id===lead){homeS.in=1;homeS.t=old.t}homeS.drag($('hcv').parentNode);
@@ -192,7 +197,7 @@ function pageHtml(x,i,L,key){const e=byId[x.e],k=kgOf(x),[r,per]=x.r.split(' /')
  <div class="log" data-log="${x.e}"></div>
  ${then?`<p class="then">${then}</p>`:''}
  ${pv?`<p class="prev">Dernière fois (${pv[0]}) : <b>${esc(pv[1])}</b></p>`:''}
- <details class="tech"><summary>Technique</summary><ul>${e.c.map(c=>`<li>${c}</li>`).join('')}</ul><p>Tempo ${x.t}</p><p>Si ça gêne : ${e.alt.charAt(0).toLowerCase()+e.alt.slice(1)}</p>${x.rir?'':`<button class="lnk" data-rm="${x.e}">Retirer de la séance</button>`}</details></section>`}
+ <details class="tech"><summary>Technique</summary><ul>${e.c.map(c=>`<li>${c}</li>`).join('')}</ul><p>Tempo ${x.t}</p><p>Si ça gêne : ${e.alt.charAt(0).toLowerCase()+e.alt.slice(1)}</p>${adj(wk,S[si]).sub?'':`<button class="lnk" data-rm="${x.e}">Retirer de la séance</button>`}</details></section>`}
 function bindLog(x,pg,key){const box=pg.querySelector('[data-log]');let o=parseLog((store.get('log',{})[key]||{})[x.e],x);
  const val=()=>o.free!=null?o.free:joinLog(o);pg._val=val;
  const save=()=>put('log',key,x.e,val());
@@ -222,7 +227,7 @@ function bindEnd(s,key){const t=$('fb_'+key),mark=()=>$$('[data-f]',$('play')).f
  mark();const at=store.get('sent',{})[key];if(at)$('cpd').textContent=sentTxt(at)}
 const sentTxt=t=>'Envoyé le '+new Date(t).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.';
 function sendNow(s,key,L){const lg=store.get('log',{})[key]||{},fb=lg._fb||'',A=adj(wk,s),D=store.get('done',{})[key]||{};
- const v=x=>(lg[x.e]||'').trim(),nm=x=>exName(A,x),off=A.sub?s.off:sOff(wk,s);
+ const v=x=>(lg[x.e]||'').trim(),nm=x=>exName(A,x),off=sOff(wk,s);
  const txt=`${sTi(wk,s)} (${sDay(wk,s)} ${fmt(dt(wk,off))}, semaine ${wk+1})${short?', version courte':''}\n`+L.map(x=>`- ${nm(x)} : ${v(x)||(D[x.e]?'fait':'—')}`).join('\n')+`\nRessenti : ${fb||'—'}`;
  sendFeedback(key,txt,{semaine:wk+1,seance:s.id+(A.sub?'_sub':''),titre:sTi(wk,s),date:fmt(dt(wk,off)),court:short,
   exercices:Object.fromEntries(L.map(x=>[nm(x),v(x)||(D[x.e]?'fait':'')])),
@@ -290,9 +295,12 @@ function renderFiche(id){const e=byId[id],el=$('fiche'),t=GT[e.g];el.className='
 /* ---------- Carnet ---------- */
 let carS=null;
 function carRows(s){const log=store.get('log',{}),H=hidOf(s);
- const rows=s.ex.filter(x=>!H.includes(x.e)).map(x=>({x,n:byId[x.e].n,l:W.map((w,i)=>{const v=((log[keyOf(i,s)]||{})[x.e]||'').trim();return v&&!/:$/.test(v)?[w.n,v]:null}).filter(Boolean)}));
- W.forEach((w,i)=>{const A=adj(i,s);if(A.sub)A.ex.filter(x=>!rows.some(r=>r.x.e===x.e)).forEach(x=>{const v=((log[keyOf(i,s)]||{})[x.e]||'').trim();if(v&&!/:$/.test(v))rows.push({x,n:exName(A,x),l:[[w.n,v]]})})});
- return {rows,fb:W.map((w,i)=>{const v=((log[keyOf(i,s)]||{})._fb||'').trim();return v?[w.n,v]:null}).filter(Boolean)}}
+ const rows=s.ex.filter(x=>!H.includes(x.e)).map(x=>({x,n:byId[x.e].n,l:W.map((w,i)=>{const v=((log[baseKey(i,s)]||{})[x.e]||'').trim();return v&&!/:$/.test(v)?[w.n,v]:null}).filter(Boolean)}));
+ W.forEach((w,i)=>{const A=adj(i,s);if(A.sub&&!A.alt)A.ex.filter(x=>!rows.some(r=>r.x.e===x.e)).forEach(x=>{const v=((log[baseKey(i,s)]||{})[x.e]||'').trim();if(v&&!/:$/.test(v))rows.push({x,n:exName(A,x),l:[[w.n,v]]})})});
+ /* Séance de rechange : ses exercices s'ajoutent, un exercice commun garde une seule fiche */
+ if(s.alt)s.alt.ex.forEach(x=>W.forEach((w,i)=>{const v=((log[altKey(i,s)]||{})[x.e]||'').trim();if(!v||/:$/.test(v))return;
+  let r=rows.find(r=>r.x.e===x.e);if(!r)rows.push(r={x,n:byId[x.e].n,l:[]});r.l.push([w.n,v])}));
+ return {rows,fb:W.flatMap((w,i)=>[baseKey(i,s),altKey(i,s)].map(k=>{const v=((log[k]||{})._fb||'').trim();return v?[w.n,v]:null})).filter(Boolean)}}
 function renderCar(){if(carS===null)carS=si;const s=S[carS],D=carRows(s),el=$('car');el.className='view page t-'+s.id;
  const line=([w,v])=>{const p=v.match(/^([^:]*):(.*)$/);return p?`<div class="ln"><span>${w}</span><b>${esc(p[1].trim())}</b><i>${esc(p[2].trim())}</i></div>`:`<div class="ln f"><span>${w}</span><i>${esc(v)}</i></div>`};
  el.innerHTML=`<div class="pad"><div class="logo">Vision <b style="color:#e8420a">Coach</b></div><h1>Carnet</h1><div class="seg g" role="group" aria-label="Séance">${S.map((x,i)=>`<button data-cs="${i}" aria-pressed="${i===carS}">${x.sh}</button>`).join('')}</div>

@@ -2,6 +2,8 @@
    PROGRAMME : le seul fichier à modifier pour ajuster charges, reps, séances et calendrier.
    LIB  : exercices [id, nom, groupe, matériel, muscles, intérêt, consignes, alternative, tempo de l'animation]
    S    : séances (w = charge prévue, pré-remplie dans l'app) · W : semaines · ADJ : reports et remplacements
+   Remplacer un exercice en cours de bloc : garder l'ancien avec fin:2 (dernière semaine, S2) et par:'rd' (son remplaçant),
+   ajouter le nouveau avec deb:3 (première semaine, S3). L'historique du carnet reste ainsi complet.
    Après modification : python3 build.py (voir README.md).
    ============================================================ */
 /* ---------- Bibliothèque (programme corrigé v2, 17 déc. 2026) ---------- */
@@ -27,6 +29,8 @@ const LIB=[
  ['bf','Barre au front haltères','Bras','Banc,Haltères','Triceps','Variante.','Coudes fixes; Haltères qui descendent à côté de la tête','Extension nuque une haltère.',[3,.4,1,.4]],
  ['bs','Split squat bulgare','Jambes','Banc,Haltères','Quadriceps, fessiers','Référence jambes, unilatéral lourd.','Pied arrière sur le banc; Descente droite, montée rapide','Fente arrière.',[3,1,.7,.3]],
  ['sru','Soulevé de terre roumain unilatéral','Jambes','Haltères,Kettlebell','Ischios, fessiers','Référence chaîne postérieure, les ischios du coureur.','Jambe arrière et buste d\'un bloc; Hanches parallèles au sol','Roumain sur 2 jambes.',[3,.3,1,.4]],
+ ['rd','Soulevé de terre roumain','Jambes','Haltères','Ischios, fessiers, lombaires','Référence chaîne postérieure, stable donc plus lourd.','Hanches loin derrière, genoux souples et fixes; Dos plat, haltères au ras des jambes; Descends jusqu\'à l\'étirement des ischios','Hip thrust sur une jambe.',[3,.3,1,.4]],
+ ['fa','Fente arrière haltères','Jambes','Haltères','Quadriceps, fessiers','Unilatéral lourd, freinage utile en descente.','Grand pas en arrière, sans bruit; Descente 3 s, genou arrière près du sol; Pousse dans le talon avant','Split squat bulgare.',[3,.3,1,.4]],
  ['sd','Step-down lent depuis le banc','Jambes','Banc,Poids du corps','Quadriceps en excentrique','Préparation aux descentes, en complément des vraies descentes.','Descente 3 s; Le talon libre effleure le sol','Fente arrière lente.',[3,.2,1,.4]],
  ['st','Step-up sur le banc','Jambes','Banc,Haltères','Quadriceps, fessiers','Montée rapide sans saut (remplace la pliométrie).','Pousse sur le pied posé sur le banc; Pas d\'élan de la jambe d\'appui','Split squat bulgare.',[.8,.4,2.5,.4]],
  ['gs','Goblet squat','Jambes','Kettlebell,Haltères','Quadriceps, fessiers','Montée rapide, échauffement.','Talons au sol; Genoux dans l\'axe des pieds','Squat tempo au poids du corps.',[3,.5,.8,.4]],
@@ -71,12 +75,14 @@ const S=[
  {id:'dim',sh:'Jambes',off:2,n:'Séance 2',day:'Dimanche',ti:'Jambes force et dos',dur:'environ 60-65 min',
   warm:'Mobilité cheville genou au mur 10 par côté, 90/90 de hanches 5 par côté, 10 ponts fessiers, 10 goblet squats légers, équilibre sur une jambe yeux fermés 2 × 30 s par jambe, éversion contre élastique 15 par pied (pied droit en priorité).',
   ex:[{e:'bs',s:3,r:'6-10 /jambe',w:'2 × 16 kg',t:'3-1-X-0 (montée rapide)',p:'2 min',k:'leg',ref:1,ss:'A'},
-      {e:'sru',s:3,r:'8-12 /jambe',w:'26 kg, 1 haltère main opposée',t:'3-0-1-0',p:'90 s',k:'leg',ref:1,ss:'B'},
+      {e:'sru',s:3,r:'8-12 /jambe',w:'26 kg, 1 haltère main opposée',t:'3-0-1-0',p:'90 s',k:'leg',ref:1,ss:'B',fin:2,par:'rd'},
+      {e:'rd',s:3,r:'8-12',w:'2 × 24 kg',t:'3-0-1-0',p:'90 s',k:'leg',ref:1,ss:'B',deb:3},
       {e:'rp',s:3,r:'8-12',w:'2 × 26 kg',t:'2-0-1-1',p:'—',k:'poly',ss:'C1'},
-      {e:'sd',s:3,r:'8-12 /jambe',w:'2 × 8 kg',t:'3-0-1-0',p:'90 s',k:'leg',ss:'C2'},
+      {e:'sd',s:3,r:'8-12 /jambe',w:'2 × 8 kg',t:'3-0-1-0',p:'90 s',k:'leg',ss:'C2',fin:2,par:'fa'},
+      {e:'fa',s:3,r:'8-12 /jambe',w:'2 × 18 kg',t:'3-0-1-0',p:'90 s',k:'leg',ss:'C2',deb:3},
       {e:'po',s:3,r:'10-15',w:'26 kg',t:'3-1-1-0',p:'—',k:'iso',ss:'D1'},
       {e:'mg',s:3,r:'12-20 /jambe',w:'26 kg',t:'1-1-3-0',p:'60 s',k:'leg',ref:1,ss:'D2'}],
-  short:[['bs','rp','Bulgare + rowing penché, 3 tours'],['sru','mg','Roumain unilatéral + mollets genou fléchi, 2 tours']],
+  short:[['bs','rp','Bulgare + rowing penché, 3 tours'],['rd','mg','Roumain + mollets genou fléchi, 2 tours']],
   mot:'Chaque descente contrôlée ici, c\'est une descente de trail mieux encaissée.'},
  {id:'lun',sh:'Haut B',off:3,n:'Séance 3',day:'Lundi',ti:'Haut du corps B',dur:'environ 60 min',
   warm:'Chat-vache × 8, rotations thoraciques, 2 × 15 face pulls légers, 8 pompes lentes, pont fessier sur une jambe 12 par jambe, équilibre sur une jambe yeux fermés 2 × 30 s par jambe, puis 1 série légère de développé militaire.',

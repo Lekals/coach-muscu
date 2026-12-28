@@ -2,6 +2,7 @@
    PROGRAMME : le seul fichier à modifier pour ajuster charges, reps, séances et calendrier.
    LIB  : exercices [id, nom, groupe, matériel, muscles, intérêt, consignes, alternative, tempo de l'animation]
    S    : séances (w = charge prévue, pré-remplie dans l'app) · W : semaines · ADJ : reports et remplacements
+   alt  : dans une séance de S, séance de rechange que l'on choisit dans l'app (tractions le lundi)
    Remplacer un exercice en cours de bloc : garder l'ancien avec fin:2 (dernière semaine, S2) et par:'rd' (son remplaçant),
    ajouter le nouveau avec deb:3 (première semaine, S3). L'historique du carnet reste ainsi complet.
    Après modification : python3 build.py (voir README.md).
@@ -100,7 +101,16 @@ const S=[
       {e:'cm',s:2,r:'10-15',w:'16 kg',t:'2-0-1-0',p:'60 s',k:'iso',ss:'D2'},
       {e:'mu',s:2,r:'12-15 /jambe',w:'Poids du corps',t:'1-1-3-0',p:'60 s',k:'leg',ss:'D3',rir1:'3'}],
   short:[['dm','rpa','A1 + A2, 3 tours'],['pp2','re','B1 + B2, 2 tours']],
-  mot:'Le volume du haut du corps, c\'est ici qu\'il se gagne.'}
+  mot:'Le volume du haut du corps, c\'est ici qu\'il se gagne.',
+  /* Séance au choix le lundi : Karim bascule dans l'app, chaque semaine garde son choix et ses notes */
+  alt:{ti:'Tractions et biceps',sh:'Tractions',go:'Passer aux tractions',back:'Revenir au haut du corps',dur:'environ 50 min',
+   warm:'Cercles d\'épaules et de bras 10 par sens, 10 tractions des omoplates bras tendus, puis 2 séries faciles de 4 tractions.',
+   ex:[{e:'trl',s:3,r:'8-10',w:'PDC',wx:'poids du corps',t:'2-0-1-0',p:'2 min',k:'poly',ss:''},
+       {e:'trs',s:3,r:'8-10',w:'PDC',wx:'poids du corps',t:'2-0-1-0',p:'2 min',k:'poly',ss:''},
+       {e:'trp',s:3,r:'8-10',w:'PDC',wx:'poids du corps',t:'2-0-1-0',p:'2 min',k:'poly',ss:''},
+       {e:'cu',s:4,r:'10',w:'12 kg',t:'2-0-1-0',p:'75 s',k:'iso',ss:''},
+       {e:'cm',s:4,r:'10',w:'14 kg',t:'2-0-1-0',p:'75 s',k:'iso',ss:''}],
+   short:[['trp','cm','A1 + A2, 3 tours'],['trs','cu','B1 + B2, 2 tours']]}}
 ];
 const W=[
  {n:'S1',txt:'Prise de repères · RIR 2-3'},
@@ -114,11 +124,4 @@ const start=new Date(2026,11,18);
 const ADJ={0:{dim:{off:5,day:'Mercredi',note:'Reportée du dimanche 20 au mercredi soir.'},
  lun:{sub:1,ti:'Tractions',dur:'environ 45-60 min',note:'Remplace « Haut du corps B » cette semaine.',
   warm:'Épaules à l\'élastique, puis 2 séries faciles de 5 tractions.',
-  ex:[{e:'tr',s:6,sx:'6 à 8',r:'dures',w:'PDC',wx:'puis lesté',t:'2-0-1-0',p:'2-3 min',rir:'1-2',ss:''}]}},
- 1:{lun:{sub:1,ti:'Tractions et biceps',sh:'Tractions',dur:'environ 50 min',note:'Séance avec ton pote, à la place de « Haut du corps B » cette semaine.',
-  warm:'Cercles d\'épaules et de bras 10 par sens, 10 tractions des omoplates bras tendus, puis 2 séries faciles de 4 tractions.',
-  ex:[{e:'trl',s:3,r:'8-10',w:'PDC',wx:'poids du corps',t:'2-0-1-0',p:'2 min',rir:'1-2',ss:''},
-      {e:'trs',s:3,r:'8-10',w:'PDC',wx:'poids du corps',t:'2-0-1-0',p:'2 min',rir:'1-2',ss:''},
-      {e:'trp',s:3,r:'8-10',w:'PDC',wx:'poids du corps',t:'2-0-1-0',p:'2 min',rir:'1-2',ss:''},
-      {e:'cu',s:4,r:'10',w:'12 kg',t:'2-0-1-0',p:'75 s',rir:'1-2',ss:''},
-      {e:'cm',s:4,r:'10',w:'14 kg',t:'2-0-1-0',p:'75 s',rir:'1-2',ss:''}]}}};
+  ex:[{e:'tr',s:6,sx:'6 à 8',r:'dures',w:'PDC',wx:'puis lesté',t:'2-0-1-0',p:'2-3 min',rir:'1-2',ss:''}]}}};

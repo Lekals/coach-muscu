@@ -382,7 +382,7 @@ function gear(A,P,sk){const o=[],box=(c,w,h,d,ang=0,r=1.4,col=PAD)=>{const a=ang
    const fx=h[0]+(g.s||0)*.75,bx=h[0]+u[0]*g.l*.62;legs(Math.min(fx,bx),Math.max(fx,bx),8);rod([fx,2,0],[h[0]+(g.s||0)*.4,h[1]-5,0],1.5,'steel');rod([bx,2,0],add(mad(h,u,g.l*.62),mul(n,5*k)),1.5,'steel')}
   if(g.b==='box'){const x1=g.x1-120,x2=g.x2-120,y=160-g.y;box([(x1+x2)/2,y/2,g.z||0],x2-x1,y,g.d||34,0,1.6,WOOD);box([(x1+x2)/2,y-.6,g.z||0],x2-x1+.4,1.6,(g.d||34)+.4,0,.7,PAD)}
   if(g.b==='mat'){const [a,b,c]=matSpan(A);o.push([vaoMat(b-a+16,g.d||c),rows([1,0,0],[0,1,0],[0,0,1],[(a+b)/2,-.35,0])])}
-  if(g.b==='bar'){const a=W3([g.x,g.y],0);rod([a[0],a[1],-46],[a[0],a[1],46],1.5,'steel')}
+  if(g.b==='bar'){const a=W3([g.x,g.y],0);rod([a[0],a[1],-46],[a[0],a[1],46],1.5,'steel');/* poignées parallèles */if(g.hz)for(const z of [-g.hz,g.hz])rod([a[0]-9,a[1],z],[a[0]+9,a[1],z],1.5,'steel')}
   if(g.b==='pad')box([g.x-120,(160-g.y)/2,0],30,160-g.y,30,0,2,hex('#7fb8ff'));
   if(g.b==='wall')box([g.x-120+3,70,g.z||0],6,140,g.d||70,0,1.2,WOOD);
   if(g.b==='door'||g.b==='post'){const a=W3([g.x,g.y],g.z||0);if(g.b==='post')rod([a[0],0,a[2]],[a[0],a[1]+14,a[2]],2,'steel');box(a,5,5,5,0,1.4,PAD)}}

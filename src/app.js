@@ -9,6 +9,8 @@ const adj=(w,s)=>(ADJ[w]||{})[s.id]||{};
 const sOff=(w,s)=>adj(w,s).off??s.off;
 const sDay=(w,s)=>adj(w,s).day||s.day;
 const sTi=(w,s)=>adj(w,s).sub?adj(w,s).ti:s.ti;
+/* Séance remplacée par un seul exercice : il porte le nom de la séance */
+const exName=(A,x)=>A.sub&&A.ex.length===1?A.ti:byId[x.e].n;
 const dt=(w,off)=>{const d=new Date(start);d.setDate(d.getDate()+7*w+off);return d};
 const fmt=d=>d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
 const lfmt=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
@@ -80,7 +82,7 @@ function loop(ms){requestAnimationFrame(loop);const d=ms-lastF;if(d<15)return;la
 /* Vignettes fixes, dessinées une à une quand elles deviennent visibles */
 const TH=new Map(),tq=[];
 const tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tio.unobserve(e.target);tq.push(e.target)}}),{rootMargin:'300px'});
-const TU={el:1,ob:1,ru:1,rp:1,rpa:1,tv:1,re:1,fp:1,bs:1,sru:1,rd:1,fa:1,sd:1,gs:1,bd:1,dbg:1,rt:1,pp2:.6,ci:.7,cm:1,ht:0,pf:0,mu:0,mg:0,st:.8,dm:.5,mc:1,ev:1,se:1,mw:1,ec:.8,en:1,bf:1,po:1,cv:0,cop:0,plat:0};
+const TU={el:1,ob:1,ru:1,rp:1,rpa:1,tv:1,re:1,fp:1,bs:1,sru:1,rd:1,fa:1,sd:1,gs:1,bd:1,dbg:1,rt:1,pp2:.6,ci:.7,cm:1,cu:1,ht:0,pf:0,mu:0,mg:0,st:.8,dm:.5,mc:1,ev:1,se:1,mw:1,ec:.8,en:1,bf:1,po:1,cv:0,cop:0,plat:0};
 function thumbs(){const c=tq.shift();if(!c)return;if(!c.isConnected)return thumbs();const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5),w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||!h)return;
  c.width=w;c.height=h;const id=c.dataset.th,t=c.dataset.t,k=[id,t,w,h].join(),x=c.getContext('2d');if(TH.has(k)){x.drawImage(TH.get(k),0,0);return}
  if(ATH.draw(x,id,TU[id]??.5,{tint:ATH.hex(TINT[t]),pad:{x:.03,t:.04,b:.05,min:w<260?200:260}})){const m=document.createElement('canvas');m.width=w;m.height=h;m.getContext('2d').drawImage(c,0,0);TH.set(k,m)}}
@@ -110,7 +112,7 @@ function renderHome(){
  const date=dt(wk,sOff(wk,s)),diff=Math.round((date-today)/864e5),when=diff===0?"Aujourd'hui":diff===1?'Demain':lfmt(date).replace(/^./,c=>c.toUpperCase());
  const h=$('home');h.className='view t-'+s.id;
  h.innerHTML=`<header class="hero stagebg"><div class="top"><div class="logo">Vision <b>Coach</b></div><span class="mutei"><b>${W[wk].n}</b> du bloc 1</span></div>
- <div class="days" role="group" aria-label="Séances de la semaine">${order.map(([i])=>`<button data-si="${i}" aria-pressed="${i===si}"><b>${adj(wk,S[i]).sub?adj(wk,S[i]).ti:S[i].sh}</b><small>${fmt(dt(wk,sOff(wk,S[i])))}</small>${isDone(i)?`<span class="dn tick on">${CK}</span><span class="sr">faite</span>`:''}</button>`).join('')}</div>
+ <div class="days" role="group" aria-label="Séances de la semaine">${order.map(([i])=>`<button data-si="${i}" aria-pressed="${i===si}"><b>${adj(wk,S[i]).sub?adj(wk,S[i]).sh||adj(wk,S[i]).ti:S[i].sh}</b><small>${fmt(dt(wk,sOff(wk,S[i])))}</small>${isDone(i)?`<span class="dn tick on">${CK}</span><span class="sr">faite</span>`:''}</button>`).join('')}</div>
  <h1>${esc(sTi(wk,s))}</h1><p class="when">${when}, ${(short?'25 min':(A.dur||s.dur)).replace('environ ','')}${s.day!==sDay(wk,s)?' (reportée)':''}</p>
  <div class="cv"><canvas id="hcv" role="img" aria-label="Démonstration : ${esc(byId[lead].n)}"></canvas></div>
  <div class="act">${hasShort(wk,s)?`<div class="seg" role="group" aria-label="Durée"><button data-sh="0" aria-pressed="${!short}">Complète</button><button data-sh="1" aria-pressed="${short}">Courte, 25 min</button></div>`:''}
@@ -141,7 +143,7 @@ const warmList=w=>w.replace(/\.$/,'').split(/, (?:puis )?(?![^(]*\))/).map(t=>`<
 /* ---------- Séance plein écran ---------- */
 /* Ce que fait l'athlète à chaque phase de l'animation : aller, tenue, retour, tenue */
 const PH={_:['Descends','Pause','Monte',''],pull:['Tire','Tiens','Relâche',''],up:['Monte','Tiens','Redescends',''],hold:['Tiens','Tiens','Tiens','Tiens']};
-Object.assign(PH,{ru:PH.pull,rp:PH.pull,rpa:PH.pull,tv:PH.pull,re:PH.pull,fp:PH.pull,tr:['Tire','Tiens','Redescends',''],dm:['Pousse','','Redescends',''],el:PH.up,ob:PH.up,ci:PH.up,cm:PH.up,st:PH.up,ht:['Descends','','Monte','Serre'],pf:['Descends','','Monte','Serre'],
+Object.assign(PH,{ru:PH.pull,rp:PH.pull,rpa:PH.pull,tv:PH.pull,re:PH.pull,fp:PH.pull,tr:['Tire','Tiens','Redescends',''],trl:['Tire','Tiens','Redescends',''],trs:['Tire','Tiens','Redescends',''],trp:['Tire','Tiens','Redescends',''],cu:PH.up,dm:['Pousse','','Redescends',''],el:PH.up,ob:PH.up,ci:PH.up,cm:PH.up,st:PH.up,ht:['Descends','','Monte','Serre'],pf:['Descends','','Monte','Serre'],
  pl:PH.hold,eq:PH.hold,plat:['Descends','','Monte','Tiens'],cop:['Descends','','Monte','Tiens'],se:['Va toucher loin','','Reviens',''],ev:['Tourne vers l\'extérieur','','Reviens',''],mw:['Écarte','','Ramène',''],dbg:['Allonge','','Reviens',''],bd:['Allonge','Tiens','Reviens',''],pal:['Pousse','Tiens','Ramène',''],sc:['Marche','Marche','Marche','Marche'],cv:['Creuse le dos','','Enroule',''],rt:['Ouvre','','Referme',''],mc:['Avance le genou','','Reviens',''],h90:['Bascule','','Bascule','']});
 function tempoUI(el){let last='',lid='';return function(p,tp){const L=PH[this.id]||PH._,seg=tp.map((t,i)=>[t,L[i],i]).filter(x=>x[1]&&x[0]>=.5);
  if(lid!==this.id){lid=this.id;last='';el.innerHTML=`<b></b><div>${seg.map(([t,,i])=>`<i data-i="${i}" style="flex:${t}"></i>`).join('')}</div>`}
@@ -220,7 +222,7 @@ function bindEnd(s,key){const t=$('fb_'+key),mark=()=>$$('[data-f]',$('play')).f
  mark();const at=store.get('sent',{})[key];if(at)$('cpd').textContent=sentTxt(at)}
 const sentTxt=t=>'Envoyé le '+new Date(t).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.';
 function sendNow(s,key,L){const lg=store.get('log',{})[key]||{},fb=lg._fb||'',A=adj(wk,s),D=store.get('done',{})[key]||{};
- const v=x=>(lg[x.e]||'').trim(),nm=x=>A.sub?A.ti:byId[x.e].n,off=A.sub?s.off:sOff(wk,s);
+ const v=x=>(lg[x.e]||'').trim(),nm=x=>exName(A,x),off=A.sub?s.off:sOff(wk,s);
  const txt=`${sTi(wk,s)} (${sDay(wk,s)} ${fmt(dt(wk,off))}, semaine ${wk+1})${short?', version courte':''}\n`+L.map(x=>`- ${nm(x)} : ${v(x)||(D[x.e]?'fait':'—')}`).join('\n')+`\nRessenti : ${fb||'—'}`;
  sendFeedback(key,txt,{semaine:wk+1,seance:s.id+(A.sub?'_sub':''),titre:sTi(wk,s),date:fmt(dt(wk,off)),court:short,
   exercices:Object.fromEntries(L.map(x=>[nm(x),v(x)||(D[x.e]?'fait':'')])),
@@ -277,7 +279,7 @@ function renderLib(){const el=$('lib');
   EQ.forEach((g,i)=>$('e'+i).onclick=()=>{fe.has(g)?fe.delete(g):fe.add(g);libGrid()});libGrid()}}
 function libGrid(){GR.forEach((g,i)=>$('g'+i).setAttribute('aria-pressed',String(g===fg)));EQ.forEach((g,i)=>$('e'+i).setAttribute('aria-pressed',String(fe.has(g))));
  $('eqs').textContent=fe.size?'Matériel : '+[...fe].join(', '):'Filtrer par matériel';
- const q=norm(fq.trim()),l=EX.filter(e=>e.id!=='tr'&&(fg==='Tous'||e.g===fg)&&[...fe].every(x=>e.eq.includes(x))&&(!q||norm(e.n+' '+e.m+' '+e.g).includes(q)));
+ const q=norm(fq.trim()),l=EX.filter(e=>!e.eq.includes('Barre')&&(fg==='Tous'||e.g===fg)&&[...fe].every(x=>e.eq.includes(x))&&(!q||norm(e.n+' '+e.m+' '+e.g).includes(q)));
  $('cnt').textContent=l.length?`${l.length} exercice${l.length>1?'s':''}`:'Aucun exercice avec ces filtres. Retire un filtre ou change de mot.';
  $('grid').innerHTML=l.map(e=>`<button class="card t-${GT[e.g]}" data-x="${e.id}"><span class="im">${th(e.id,GT[e.g])}</span><b>${e.n}</b><small>${e.m}</small></button>`).join('');
  $$('[data-x]',$('grid')).forEach(b=>b.onclick=()=>{location.hash='ex-'+b.dataset.x});watch($('grid'))}
@@ -289,7 +291,7 @@ function renderFiche(id){const e=byId[id],el=$('fiche'),t=GT[e.g];el.className='
 let carS=null;
 function carRows(s){const log=store.get('log',{}),H=hidOf(s);
  const rows=s.ex.filter(x=>!H.includes(x.e)).map(x=>({x,n:byId[x.e].n,l:W.map((w,i)=>{const v=((log[keyOf(i,s)]||{})[x.e]||'').trim();return v&&!/:$/.test(v)?[w.n,v]:null}).filter(Boolean)}));
- W.forEach((w,i)=>{const A=adj(i,s);if(A.sub)A.ex.forEach(x=>{const v=((log[keyOf(i,s)]||{})[x.e]||'').trim();if(v&&!/:$/.test(v))rows.push({x,n:A.ti,l:[[w.n,v]]})})});
+ W.forEach((w,i)=>{const A=adj(i,s);if(A.sub)A.ex.filter(x=>!rows.some(r=>r.x.e===x.e)).forEach(x=>{const v=((log[keyOf(i,s)]||{})[x.e]||'').trim();if(v&&!/:$/.test(v))rows.push({x,n:exName(A,x),l:[[w.n,v]]})})});
  return {rows,fb:W.map((w,i)=>{const v=((log[keyOf(i,s)]||{})._fb||'').trim();return v?[w.n,v]:null}).filter(Boolean)}}
 function renderCar(){if(carS===null)carS=si;const s=S[carS],D=carRows(s),el=$('car');el.className='view page t-'+s.id;
  const line=([w,v])=>{const p=v.match(/^([^:]*):(.*)$/);return p?`<div class="ln"><span>${w}</span><b>${esc(p[1].trim())}</b><i>${esc(p[2].trim())}</i></div>`:`<div class="ln f"><span>${w}</span><i>${esc(v)}</i></div>`};

@@ -257,6 +257,7 @@ const LIB=[
  ['fp','Face pull élastique','Épaules','Élastiques','Arrière d\'épaule, coiffe des rotateurs','Santé de l\'épaule.','Tire vers le front en écartant les mains; Coudes hauts','Oiseau buste penché.',[1,1,2,.4]],
  ['ob','Oiseau buste penché','Épaules','Haltères','Arrière d\'épaule','Équilibre poussée et tirage.','Charge légère; Mouvement lent','Face pull élastique.',[1,.6,2,.4]],
  ['ci','Curl incliné','Bras','Banc,Haltères','Biceps (en étirement)','Étirement sous charge.','Bras qui pendent derrière le buste; Coudes immobiles','Curl marteau.',[1,.2,3,1]],
+ ['cu','Curl haltères debout','Bras','Haltères','Biceps','Simple et efficace.','Paumes vers le haut; Coudes collés au corps, buste immobile','Curl marteau.',[1,.3,2,.4]],
  ['cm','Curl marteau','Bras','Haltères','Biceps, brachial','Simple et sûr.','Paumes face à face; Coudes collés au corps','Curl à l\'élastique.',[1,.3,2,.4]],
  ['en','Extension nuque une haltère','Bras','Banc,Haltères','Triceps (chef long)','Étirement sous charge.','Coudes pointés vers le plafond; Descente derrière la tête','Extension à l\'élastique.',[3,.4,1,.4]],
  ['bf','Barre au front haltères','Bras','Banc,Haltères','Triceps','Variante.','Coudes fixes; Haltères qui descendent à côté de la tête','Extension nuque une haltère.',[3,.4,1,.4]],
@@ -287,8 +288,11 @@ const LIB=[
  ['mc','Mobilité cheville genou au mur','Mobilité','Mur','Flexion de cheville','Échauffement, compare les deux chevilles.','Talon au sol; Pousse le genou vers le mur','En fente, sans mur.',[1,.6,1,.4]],
  ['h90','90/90 de hanches','Mobilité','Tapis','Rotation de hanche','Échauffement.','Assis, pieds écartés au sol; Bascule les deux genoux d\'un côté puis de l\'autre','Version mains au sol derrière.',[1.5,.3,1.5,.3]]
 ];
-/* Exercice hors maison (barre de traction) : absent de la bibliothèque */
-LIB.push(['tr','Tractions','Dos','Barre','Grand dorsal, biceps','Tirage vertical complet.','Bras tendus en bas, épaules basses; Poitrine vers la barre, descente en 2-3 s','Tirage vertical élastique à genoux.',[1,.6,2.5,.4]]);
+/* Exercices hors maison (matériel « Barre ») : absents de la bibliothèque */
+LIB.push(['tr','Tractions','Dos','Barre','Grand dorsal, biceps','Tirage vertical complet.','Bras tendus en bas, épaules basses; Poitrine vers la barre, descente en 2-3 s','Tirage vertical élastique à genoux.',[1,.6,2.5,.4]],
+ ['trl','Tractions larges en prise neutre','Dos','Barre','Grand dorsal, haut du dos','Tirage vertical, prise douce pour les épaules.','Paumes face à face, mains plus larges que les épaules; Bras tendus en bas, descente en 2-3 s','Tractions avec un élastique sous les pieds.',[1,.6,2.5,.4]],
+ ['trs','Tractions prise biceps (supination)','Dos','Barre','Grand dorsal, biceps','Tirage vertical, biceps très sollicités.','Paumes vers toi, mains à largeur d\'épaules; Coudes vers les côtes; Bras tendus en bas, sans relâcher les épaules','Prise neutre, paumes face à face.',[1,.6,2.5,.4]],
+ ['trp','Tractions larges en pronation','Dos','Barre','Grand dorsal, haut du dos','Tirage vertical, prise large.','Paumes vers l\'avant, mains plus larges que les épaules; Poitrine vers la barre, aucun élan','Tractions avec un élastique sous les pieds.',[1,.6,2.5,.4]]);
 const EX=LIB.map(([id,n,g,eq,m,why,c,alt,tp])=>({id,n,g,eq:eq.split(','),m,why,c:c.split('; '),alt,tp}));
 const byId=Object.fromEntries(EX.map(e=>[e.id,e]));
 
@@ -343,7 +347,14 @@ const start=new Date(2026,11,18);
 const ADJ={0:{dim:{off:5,day:'Mercredi',note:'Reportée du dimanche 20 au mercredi soir.'},
  lun:{sub:1,ti:'Tractions',dur:'environ 45-60 min',note:'Remplace « Haut du corps B » cette semaine.',
   warm:'Épaules à l\'élastique, puis 2 séries faciles de 5 tractions.',
-  ex:[{e:'tr',s:6,sx:'6 à 8',r:'dures',w:'PDC',wx:'puis lesté',t:'2-0-1-0',p:'2-3 min',rir:'1-2',ss:''}]}}};
+  ex:[{e:'tr',s:6,sx:'6 à 8',r:'dures',w:'PDC',wx:'puis lesté',t:'2-0-1-0',p:'2-3 min',rir:'1-2',ss:''}]}},
+ 1:{lun:{sub:1,ti:'Tractions et biceps',sh:'Tractions',dur:'environ 50 min',note:'Séance avec ton pote, à la place de « Haut du corps B » cette semaine.',
+  warm:'Cercles d\'épaules et de bras 10 par sens, 10 tractions des omoplates bras tendus, puis 2 séries faciles de 4 tractions.',
+  ex:[{e:'trl',s:3,r:'8-10',w:'PDC',wx:'poids du corps',t:'2-0-1-0',p:'2 min',rir:'1-2',ss:''},
+      {e:'trs',s:3,r:'8-10',w:'PDC',wx:'poids du corps',t:'2-0-1-0',p:'2 min',rir:'1-2',ss:''},
+      {e:'trp',s:3,r:'8-10',w:'PDC',wx:'poids du corps',t:'2-0-1-0',p:'2 min',rir:'1-2',ss:''},
+      {e:'cu',s:4,r:'10',w:'12 kg',t:'2-0-1-0',p:'75 s',rir:'1-2',ss:''},
+      {e:'cm',s:4,r:'10',w:'14 kg',t:'2-0-1-0',p:'75 s',rir:'1-2',ss:''}]}}};
 
 /* ============================================================
    Mouvements de l'athlète, un par identifiant d'exercice (voir programme.js).
@@ -381,6 +392,9 @@ tv:{b:{p:[112,119],t:-98,f:[76,153.5],ff:[76,153.5],fa:182,ffa:182,g:IN,hd:-12,e
 po:{b:{...lie,...palmUp,ep:[.7,.6,.6]},k:[{h:[99,68],pd:[0,.5,-1]},{h:[64,82],pd:[-.45,.4,-1]},{h:[50,112],pd:[-.8,.25,-.9]}],pr:flat,w:'two',yaw:-24,pitch:13,m:[['dor'],['pec','tri']]},
 re:{b:{p:[80,148.5],t:-92,f:[152,152],ff:[152,152],fa:-78,ffa:-78,fz:7,g:UP,ep:[-1,-.1,.35]},k:[{h:[134,114],hz:12},{h:[98,123],hz:20}],band:{to:'feet'},pr:mat,yaw:-32,pitch:16,m:[['hdo','dor'],['bic','dar']]},
 tr:{b:{h:[122,-20],hz:25,g:IN,ep:[.1,-1,.8],fz:5,fa:40,ffa:40,hd:-10},k:[{p:[118,81],t:-88,f:[92,143],ff:[90,145]},{p:[114,51],t:-98,f:[84,112],ff:[82,114]}],pr:[{b:'bar',x:122,y:-20}],yaw:-150,pitch:4,m:[['dor'],['bic','hdo']]},
+trl:{b:{h:[122,-20],hz:34,g:[-1,0,0],ep:[.1,-1,.8],fz:5,fa:40,ffa:40,hd:-10},k:[{p:[118,81],t:-88,f:[92,143],ff:[90,145]},{p:[114,51],t:-98,f:[84,112],ff:[82,114]}],pr:[{b:'bar',x:122,y:-20,hz:34}],yaw:-118,pitch:6,m:[['dor'],['bic','hdo']]},
+trs:{b:{h:[122,-20],hz:15,g:OUT,ep:[.7,-1,.25],fz:5,fa:40,ffa:40,hd:-10},k:[{p:[118,81],t:-88,f:[92,143],ff:[90,145]},{p:[114,51],t:-98,f:[84,112],ff:[82,114]}],pr:[{b:'bar',x:122,y:-20}],yaw:-118,pitch:6,m:[['dor','bic'],['hdo']]},
+trp:{b:{h:[122,-20],hz:34,g:IN,ep:[.1,-1,.8],fz:5,fa:40,ffa:40,hd:-10},k:[{p:[118,81],t:-88,f:[92,143],ff:[90,145]},{p:[114,51],t:-98,f:[84,112],ff:[82,114]}],pr:[{b:'bar',x:122,y:-20}],yaw:-118,pitch:6,m:[['dor'],['bic','hdo']]},
 /* ---- Épaules ---- */
 dm:{b:{...sit,g:IN,ep:[.4,-1,.7]},k:[{h:[107,68],hz:29},{h:[103,43],hz:25},{h:[101,23],hz:16.5}],pr:pSit(50),w:'nf',yaw:38,pitch:9,m:[['dav','dmo'],['tri']]},
 el:{b:{g:FW,fz:9,fl:14,La:55,epb:[-1,-.2,0]},k:[{ab:9},{ab:88}],w:'nf',yaw:62,pitch:7,m:[['dmo'],['hdo']]},
@@ -388,6 +402,7 @@ fp:{b:{f:[126,154],ff:[108,154],fz:9},k:[{h:[170,42],hz:7,g:IN,ep:[-.3,-.2,1]},{
 ob:{b:{p:[100,87],t:-24,f:[120,154],fz:10,ab:88,La:53,g:FW,epb:[-1,0,.35],hd:-12},k:[{fl:80},{fl:-4}],w:'nf',yaw:-50,pitch:20,m:[['dar'],['hdo']]},
 /* ---- Bras ---- */
 ci:{b:{p:[136,121],t:230,f:[172,154],fz:13,fy:10,g:OUT,ep:[-1,-.4,.12]},k:[{h:[107,142],hz:19},{h:[134,117],hz:19},{h:[121,91],hz:18}],pr:[{b:'inc',h:[129.5,129],a:130,l:62,s:28,sa:4}],w:'nf',yaw:36,pitch:9,m:[['bic'],['abr']]},
+cu:{b:{g:OUT,ep:[-1,-.4,.1],fz:9},k:[{h:[123,94],hz:18},{h:[147,68],hz:18},{h:[136,44],hz:17}],w:'nf',yaw:42,pitch:8,m:[['bic'],['abr']]},
 cm:{b:{g:'n',ep:[-1,-.4,.1],fz:9},k:[{h:[123,94],hz:18},{h:[147,68],hz:18},{h:[136,44],hz:17}],w:'nf',yaw:42,pitch:8,m:[['bic','abr'],[]]},
 en:{b:{...sit,...palmUp,ep:[1,.7,.55]},k:[{h:[103,30],pd:[0,.5,-1]},{h:[82,56],pd:[-.5,.3,-1]}],pr:pSit(36),w:'two',yaw:-28,pitch:8,m:[['tri'],[]]},
 bf:{b:{...lie,g:'n',ep:[.9,.5,.12]},k:[{h:[97,62],hz:14},{h:[74,74],hz:14},{h:[68,97],hz:14}],pr:flat,w:'nf',yaw:-26,pitch:14,m:[['tri'],[]]},
@@ -809,7 +824,7 @@ function gear(A,P,sk){const o=[],box=(c,w,h,d,ang=0,r=1.4,col=PAD)=>{const a=ang
    const fx=h[0]+(g.s||0)*.75,bx=h[0]+u[0]*g.l*.62;legs(Math.min(fx,bx),Math.max(fx,bx),8);rod([fx,2,0],[h[0]+(g.s||0)*.4,h[1]-5,0],1.5,'steel');rod([bx,2,0],add(mad(h,u,g.l*.62),mul(n,5*k)),1.5,'steel')}
   if(g.b==='box'){const x1=g.x1-120,x2=g.x2-120,y=160-g.y;box([(x1+x2)/2,y/2,g.z||0],x2-x1,y,g.d||34,0,1.6,WOOD);box([(x1+x2)/2,y-.6,g.z||0],x2-x1+.4,1.6,(g.d||34)+.4,0,.7,PAD)}
   if(g.b==='mat'){const [a,b,c]=matSpan(A);o.push([vaoMat(b-a+16,g.d||c),rows([1,0,0],[0,1,0],[0,0,1],[(a+b)/2,-.35,0])])}
-  if(g.b==='bar'){const a=W3([g.x,g.y],0);rod([a[0],a[1],-46],[a[0],a[1],46],1.5,'steel')}
+  if(g.b==='bar'){const a=W3([g.x,g.y],0);rod([a[0],a[1],-46],[a[0],a[1],46],1.5,'steel');/* poignées parallèles */if(g.hz)for(const z of [-g.hz,g.hz])rod([a[0]-9,a[1],z],[a[0]+9,a[1],z],1.5,'steel')}
   if(g.b==='pad')box([g.x-120,(160-g.y)/2,0],30,160-g.y,30,0,2,hex('#7fb8ff'));
   if(g.b==='wall')box([g.x-120+3,70,g.z||0],6,140,g.d||70,0,1.2,WOOD);
   if(g.b==='door'||g.b==='post'){const a=W3([g.x,g.y],g.z||0);if(g.b==='post')rod([a[0],0,a[2]],[a[0],a[1]+14,a[2]],2,'steel');box(a,5,5,5,0,1.4,PAD)}}
@@ -902,6 +917,8 @@ const adj=(w,s)=>(ADJ[w]||{})[s.id]||{};
 const sOff=(w,s)=>adj(w,s).off??s.off;
 const sDay=(w,s)=>adj(w,s).day||s.day;
 const sTi=(w,s)=>adj(w,s).sub?adj(w,s).ti:s.ti;
+/* Séance remplacée par un seul exercice : il porte le nom de la séance */
+const exName=(A,x)=>A.sub&&A.ex.length===1?A.ti:byId[x.e].n;
 const dt=(w,off)=>{const d=new Date(start);d.setDate(d.getDate()+7*w+off);return d};
 const fmt=d=>d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
 const lfmt=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
@@ -973,7 +990,7 @@ function loop(ms){requestAnimationFrame(loop);const d=ms-lastF;if(d<15)return;la
 /* Vignettes fixes, dessinées une à une quand elles deviennent visibles */
 const TH=new Map(),tq=[];
 const tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tio.unobserve(e.target);tq.push(e.target)}}),{rootMargin:'300px'});
-const TU={el:1,ob:1,ru:1,rp:1,rpa:1,tv:1,re:1,fp:1,bs:1,sru:1,rd:1,fa:1,sd:1,gs:1,bd:1,dbg:1,rt:1,pp2:.6,ci:.7,cm:1,ht:0,pf:0,mu:0,mg:0,st:.8,dm:.5,mc:1,ev:1,se:1,mw:1,ec:.8,en:1,bf:1,po:1,cv:0,cop:0,plat:0};
+const TU={el:1,ob:1,ru:1,rp:1,rpa:1,tv:1,re:1,fp:1,bs:1,sru:1,rd:1,fa:1,sd:1,gs:1,bd:1,dbg:1,rt:1,pp2:.6,ci:.7,cm:1,cu:1,ht:0,pf:0,mu:0,mg:0,st:.8,dm:.5,mc:1,ev:1,se:1,mw:1,ec:.8,en:1,bf:1,po:1,cv:0,cop:0,plat:0};
 function thumbs(){const c=tq.shift();if(!c)return;if(!c.isConnected)return thumbs();const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5),w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||!h)return;
  c.width=w;c.height=h;const id=c.dataset.th,t=c.dataset.t,k=[id,t,w,h].join(),x=c.getContext('2d');if(TH.has(k)){x.drawImage(TH.get(k),0,0);return}
  if(ATH.draw(x,id,TU[id]??.5,{tint:ATH.hex(TINT[t]),pad:{x:.03,t:.04,b:.05,min:w<260?200:260}})){const m=document.createElement('canvas');m.width=w;m.height=h;m.getContext('2d').drawImage(c,0,0);TH.set(k,m)}}
@@ -1003,7 +1020,7 @@ function renderHome(){
  const date=dt(wk,sOff(wk,s)),diff=Math.round((date-today)/864e5),when=diff===0?"Aujourd'hui":diff===1?'Demain':lfmt(date).replace(/^./,c=>c.toUpperCase());
  const h=$('home');h.className='view t-'+s.id;
  h.innerHTML=`<header class="hero stagebg"><div class="top"><div class="logo">Vision <b>Coach</b></div><span class="mutei"><b>${W[wk].n}</b> du bloc 1</span></div>
- <div class="days" role="group" aria-label="Séances de la semaine">${order.map(([i])=>`<button data-si="${i}" aria-pressed="${i===si}"><b>${adj(wk,S[i]).sub?adj(wk,S[i]).ti:S[i].sh}</b><small>${fmt(dt(wk,sOff(wk,S[i])))}</small>${isDone(i)?`<span class="dn tick on">${CK}</span><span class="sr">faite</span>`:''}</button>`).join('')}</div>
+ <div class="days" role="group" aria-label="Séances de la semaine">${order.map(([i])=>`<button data-si="${i}" aria-pressed="${i===si}"><b>${adj(wk,S[i]).sub?adj(wk,S[i]).sh||adj(wk,S[i]).ti:S[i].sh}</b><small>${fmt(dt(wk,sOff(wk,S[i])))}</small>${isDone(i)?`<span class="dn tick on">${CK}</span><span class="sr">faite</span>`:''}</button>`).join('')}</div>
  <h1>${esc(sTi(wk,s))}</h1><p class="when">${when}, ${(short?'25 min':(A.dur||s.dur)).replace('environ ','')}${s.day!==sDay(wk,s)?' (reportée)':''}</p>
  <div class="cv"><canvas id="hcv" role="img" aria-label="Démonstration : ${esc(byId[lead].n)}"></canvas></div>
  <div class="act">${hasShort(wk,s)?`<div class="seg" role="group" aria-label="Durée"><button data-sh="0" aria-pressed="${!short}">Complète</button><button data-sh="1" aria-pressed="${short}">Courte, 25 min</button></div>`:''}
@@ -1034,7 +1051,7 @@ const warmList=w=>w.replace(/\.$/,'').split(/, (?:puis )?(?![^(]*\))/).map(t=>`<
 /* ---------- Séance plein écran ---------- */
 /* Ce que fait l'athlète à chaque phase de l'animation : aller, tenue, retour, tenue */
 const PH={_:['Descends','Pause','Monte',''],pull:['Tire','Tiens','Relâche',''],up:['Monte','Tiens','Redescends',''],hold:['Tiens','Tiens','Tiens','Tiens']};
-Object.assign(PH,{ru:PH.pull,rp:PH.pull,rpa:PH.pull,tv:PH.pull,re:PH.pull,fp:PH.pull,tr:['Tire','Tiens','Redescends',''],dm:['Pousse','','Redescends',''],el:PH.up,ob:PH.up,ci:PH.up,cm:PH.up,st:PH.up,ht:['Descends','','Monte','Serre'],pf:['Descends','','Monte','Serre'],
+Object.assign(PH,{ru:PH.pull,rp:PH.pull,rpa:PH.pull,tv:PH.pull,re:PH.pull,fp:PH.pull,tr:['Tire','Tiens','Redescends',''],trl:['Tire','Tiens','Redescends',''],trs:['Tire','Tiens','Redescends',''],trp:['Tire','Tiens','Redescends',''],cu:PH.up,dm:['Pousse','','Redescends',''],el:PH.up,ob:PH.up,ci:PH.up,cm:PH.up,st:PH.up,ht:['Descends','','Monte','Serre'],pf:['Descends','','Monte','Serre'],
  pl:PH.hold,eq:PH.hold,plat:['Descends','','Monte','Tiens'],cop:['Descends','','Monte','Tiens'],se:['Va toucher loin','','Reviens',''],ev:['Tourne vers l\'extérieur','','Reviens',''],mw:['Écarte','','Ramène',''],dbg:['Allonge','','Reviens',''],bd:['Allonge','Tiens','Reviens',''],pal:['Pousse','Tiens','Ramène',''],sc:['Marche','Marche','Marche','Marche'],cv:['Creuse le dos','','Enroule',''],rt:['Ouvre','','Referme',''],mc:['Avance le genou','','Reviens',''],h90:['Bascule','','Bascule','']});
 function tempoUI(el){let last='',lid='';return function(p,tp){const L=PH[this.id]||PH._,seg=tp.map((t,i)=>[t,L[i],i]).filter(x=>x[1]&&x[0]>=.5);
  if(lid!==this.id){lid=this.id;last='';el.innerHTML=`<b></b><div>${seg.map(([t,,i])=>`<i data-i="${i}" style="flex:${t}"></i>`).join('')}</div>`}
@@ -1113,7 +1130,7 @@ function bindEnd(s,key){const t=$('fb_'+key),mark=()=>$$('[data-f]',$('play')).f
  mark();const at=store.get('sent',{})[key];if(at)$('cpd').textContent=sentTxt(at)}
 const sentTxt=t=>'Envoyé le '+new Date(t).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.';
 function sendNow(s,key,L){const lg=store.get('log',{})[key]||{},fb=lg._fb||'',A=adj(wk,s),D=store.get('done',{})[key]||{};
- const v=x=>(lg[x.e]||'').trim(),nm=x=>A.sub?A.ti:byId[x.e].n,off=A.sub?s.off:sOff(wk,s);
+ const v=x=>(lg[x.e]||'').trim(),nm=x=>exName(A,x),off=A.sub?s.off:sOff(wk,s);
  const txt=`${sTi(wk,s)} (${sDay(wk,s)} ${fmt(dt(wk,off))}, semaine ${wk+1})${short?', version courte':''}\n`+L.map(x=>`- ${nm(x)} : ${v(x)||(D[x.e]?'fait':'—')}`).join('\n')+`\nRessenti : ${fb||'—'}`;
  sendFeedback(key,txt,{semaine:wk+1,seance:s.id+(A.sub?'_sub':''),titre:sTi(wk,s),date:fmt(dt(wk,off)),court:short,
   exercices:Object.fromEntries(L.map(x=>[nm(x),v(x)||(D[x.e]?'fait':'')])),
@@ -1170,7 +1187,7 @@ function renderLib(){const el=$('lib');
   EQ.forEach((g,i)=>$('e'+i).onclick=()=>{fe.has(g)?fe.delete(g):fe.add(g);libGrid()});libGrid()}}
 function libGrid(){GR.forEach((g,i)=>$('g'+i).setAttribute('aria-pressed',String(g===fg)));EQ.forEach((g,i)=>$('e'+i).setAttribute('aria-pressed',String(fe.has(g))));
  $('eqs').textContent=fe.size?'Matériel : '+[...fe].join(', '):'Filtrer par matériel';
- const q=norm(fq.trim()),l=EX.filter(e=>e.id!=='tr'&&(fg==='Tous'||e.g===fg)&&[...fe].every(x=>e.eq.includes(x))&&(!q||norm(e.n+' '+e.m+' '+e.g).includes(q)));
+ const q=norm(fq.trim()),l=EX.filter(e=>!e.eq.includes('Barre')&&(fg==='Tous'||e.g===fg)&&[...fe].every(x=>e.eq.includes(x))&&(!q||norm(e.n+' '+e.m+' '+e.g).includes(q)));
  $('cnt').textContent=l.length?`${l.length} exercice${l.length>1?'s':''}`:'Aucun exercice avec ces filtres. Retire un filtre ou change de mot.';
  $('grid').innerHTML=l.map(e=>`<button class="card t-${GT[e.g]}" data-x="${e.id}"><span class="im">${th(e.id,GT[e.g])}</span><b>${e.n}</b><small>${e.m}</small></button>`).join('');
  $$('[data-x]',$('grid')).forEach(b=>b.onclick=()=>{location.hash='ex-'+b.dataset.x});watch($('grid'))}
@@ -1182,7 +1199,7 @@ function renderFiche(id){const e=byId[id],el=$('fiche'),t=GT[e.g];el.className='
 let carS=null;
 function carRows(s){const log=store.get('log',{}),H=hidOf(s);
  const rows=s.ex.filter(x=>!H.includes(x.e)).map(x=>({x,n:byId[x.e].n,l:W.map((w,i)=>{const v=((log[keyOf(i,s)]||{})[x.e]||'').trim();return v&&!/:$/.test(v)?[w.n,v]:null}).filter(Boolean)}));
- W.forEach((w,i)=>{const A=adj(i,s);if(A.sub)A.ex.forEach(x=>{const v=((log[keyOf(i,s)]||{})[x.e]||'').trim();if(v&&!/:$/.test(v))rows.push({x,n:A.ti,l:[[w.n,v]]})})});
+ W.forEach((w,i)=>{const A=adj(i,s);if(A.sub)A.ex.filter(x=>!rows.some(r=>r.x.e===x.e)).forEach(x=>{const v=((log[keyOf(i,s)]||{})[x.e]||'').trim();if(v&&!/:$/.test(v))rows.push({x,n:exName(A,x),l:[[w.n,v]]})})});
  return {rows,fb:W.map((w,i)=>{const v=((log[keyOf(i,s)]||{})._fb||'').trim();return v?[w.n,v]:null}).filter(Boolean)}}
 function renderCar(){if(carS===null)carS=si;const s=S[carS],D=carRows(s),el=$('car');el.className='view page t-'+s.id;
  const line=([w,v])=>{const p=v.match(/^([^:]*):(.*)$/);return p?`<div class="ln"><span>${w}</span><b>${esc(p[1].trim())}</b><i>${esc(p[2].trim())}</i></div>`:`<div class="ln f"><span>${w}</span><i>${esc(v)}</i></div>`};

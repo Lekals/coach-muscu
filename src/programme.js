@@ -24,6 +24,7 @@ const LIB=[
  ['fp','Face pull élastique','Épaules','Élastiques','Arrière d\'épaule, coiffe des rotateurs','Santé de l\'épaule.','Tire vers le front en écartant les mains; Coudes hauts','Oiseau buste penché.',[1,1,2,.4]],
  ['ob','Oiseau buste penché','Épaules','Haltères','Arrière d\'épaule','Équilibre poussée et tirage.','Charge légère; Mouvement lent','Face pull élastique.',[1,.6,2,.4]],
  ['ci','Curl incliné','Bras','Banc,Haltères','Biceps (en étirement)','Étirement sous charge.','Bras qui pendent derrière le buste; Coudes immobiles','Curl marteau.',[1,.2,3,1]],
+ ['cu','Curl haltères debout','Bras','Haltères','Biceps','Simple et efficace.','Paumes vers le haut; Coudes collés au corps, buste immobile','Curl marteau.',[1,.3,2,.4]],
  ['cm','Curl marteau','Bras','Haltères','Biceps, brachial','Simple et sûr.','Paumes face à face; Coudes collés au corps','Curl à l\'élastique.',[1,.3,2,.4]],
  ['en','Extension nuque une haltère','Bras','Banc,Haltères','Triceps (chef long)','Étirement sous charge.','Coudes pointés vers le plafond; Descente derrière la tête','Extension à l\'élastique.',[3,.4,1,.4]],
  ['bf','Barre au front haltères','Bras','Banc,Haltères','Triceps','Variante.','Coudes fixes; Haltères qui descendent à côté de la tête','Extension nuque une haltère.',[3,.4,1,.4]],
@@ -54,8 +55,11 @@ const LIB=[
  ['mc','Mobilité cheville genou au mur','Mobilité','Mur','Flexion de cheville','Échauffement, compare les deux chevilles.','Talon au sol; Pousse le genou vers le mur','En fente, sans mur.',[1,.6,1,.4]],
  ['h90','90/90 de hanches','Mobilité','Tapis','Rotation de hanche','Échauffement.','Assis, pieds écartés au sol; Bascule les deux genoux d\'un côté puis de l\'autre','Version mains au sol derrière.',[1.5,.3,1.5,.3]]
 ];
-/* Exercice hors maison (barre de traction) : absent de la bibliothèque */
-LIB.push(['tr','Tractions','Dos','Barre','Grand dorsal, biceps','Tirage vertical complet.','Bras tendus en bas, épaules basses; Poitrine vers la barre, descente en 2-3 s','Tirage vertical élastique à genoux.',[1,.6,2.5,.4]]);
+/* Exercices hors maison (matériel « Barre ») : absents de la bibliothèque */
+LIB.push(['tr','Tractions','Dos','Barre','Grand dorsal, biceps','Tirage vertical complet.','Bras tendus en bas, épaules basses; Poitrine vers la barre, descente en 2-3 s','Tirage vertical élastique à genoux.',[1,.6,2.5,.4]],
+ ['trl','Tractions larges en prise neutre','Dos','Barre','Grand dorsal, haut du dos','Tirage vertical, prise douce pour les épaules.','Paumes face à face, mains plus larges que les épaules; Bras tendus en bas, descente en 2-3 s','Tractions avec un élastique sous les pieds.',[1,.6,2.5,.4]],
+ ['trs','Tractions prise biceps (supination)','Dos','Barre','Grand dorsal, biceps','Tirage vertical, biceps très sollicités.','Paumes vers toi, mains à largeur d\'épaules; Coudes vers les côtes; Bras tendus en bas, sans relâcher les épaules','Prise neutre, paumes face à face.',[1,.6,2.5,.4]],
+ ['trp','Tractions larges en pronation','Dos','Barre','Grand dorsal, haut du dos','Tirage vertical, prise large.','Paumes vers l\'avant, mains plus larges que les épaules; Poitrine vers la barre, aucun élan','Tractions avec un élastique sous les pieds.',[1,.6,2.5,.4]]);
 const EX=LIB.map(([id,n,g,eq,m,why,c,alt,tp])=>({id,n,g,eq:eq.split(','),m,why,c:c.split('; '),alt,tp}));
 const byId=Object.fromEntries(EX.map(e=>[e.id,e]));
 
@@ -110,4 +114,11 @@ const start=new Date(2026,11,18);
 const ADJ={0:{dim:{off:5,day:'Mercredi',note:'Reportée du dimanche 20 au mercredi soir.'},
  lun:{sub:1,ti:'Tractions',dur:'environ 45-60 min',note:'Remplace « Haut du corps B » cette semaine.',
   warm:'Épaules à l\'élastique, puis 2 séries faciles de 5 tractions.',
-  ex:[{e:'tr',s:6,sx:'6 à 8',r:'dures',w:'PDC',wx:'puis lesté',t:'2-0-1-0',p:'2-3 min',rir:'1-2',ss:''}]}}};
+  ex:[{e:'tr',s:6,sx:'6 à 8',r:'dures',w:'PDC',wx:'puis lesté',t:'2-0-1-0',p:'2-3 min',rir:'1-2',ss:''}]}},
+ 1:{lun:{sub:1,ti:'Tractions et biceps',sh:'Tractions',dur:'environ 50 min',note:'Séance avec ton pote, à la place de « Haut du corps B » cette semaine.',
+  warm:'Cercles d\'épaules et de bras 10 par sens, 10 tractions des omoplates bras tendus, puis 2 séries faciles de 4 tractions.',
+  ex:[{e:'trl',s:3,r:'8-10',w:'PDC',wx:'poids du corps',t:'2-0-1-0',p:'2 min',rir:'1-2',ss:''},
+      {e:'trs',s:3,r:'8-10',w:'PDC',wx:'poids du corps',t:'2-0-1-0',p:'2 min',rir:'1-2',ss:''},
+      {e:'trp',s:3,r:'8-10',w:'PDC',wx:'poids du corps',t:'2-0-1-0',p:'2 min',rir:'1-2',ss:''},
+      {e:'cu',s:4,r:'10',w:'12 kg',t:'2-0-1-0',p:'75 s',rir:'1-2',ss:''},
+      {e:'cm',s:4,r:'10',w:'14 kg',t:'2-0-1-0',p:'75 s',rir:'1-2',ss:''}]}}};

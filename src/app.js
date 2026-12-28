@@ -70,7 +70,7 @@ class Scene{
   if(this.paused&&!this.dirty&&this.in>=1)return;
   if(!this.paused)this.t+=dt;this.in=Math.min(1,this.in+dt/1100);this.dirty=false;
   const e=byId[this.id],tp=e?e.tp:[.7,.1,.7,.1],p=reduce.matches&&this.paused?{i:1,k:1,u:.6}:ATH.phase(tp,this.t),k=1-Math.pow(1-this.in,3),P=POSES[this.id],b=ms%4300;
-  ATH.draw(this.ctx,this.id,p.u,{yaw:(P.yaw??35)+this.yaw-(1-k)*48,pitch:P.pitch,tint:this.tint,pad:this.pad,lid:b<150?1:0,glow:p.i===2||p.i===0?1:.88});
+  ATH.draw(this.ctx,this.id,p.u,{yaw:(P.yaw??35)+this.yaw-(1-k)*48,pitch:P.pitch,tint:this.tint,pad:this.pad,lid:b<150?Math.sin(b/150*Math.PI):0,br:reduce.matches?0:Math.sin(ms/1000*1.9),glow:p.i===2||p.i===0?1:.88});
   this.tick&&this.tick(p,tp)}
  /* Tourner autour de l'athlète avec le doigt, toucher pour mettre en pause */
  drag(el){let x0=null,y0=0,m=0;el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;x0=e.clientX;y0=this.yaw;m=0;try{el.setPointerCapture(e.pointerId)}catch(_){}});

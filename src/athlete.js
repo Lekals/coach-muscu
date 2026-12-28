@@ -42,6 +42,7 @@ const NB=33;
 
 /* ---------- Sculpture : champs de distance ---------- */
 const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25};
+const smax=(a,b,k)=>-smin(-a,-b,k);
 const ell=(x,y,z,cx,cy,cz,rx,ry,rz)=>{const a=(x-cx)/rx,b=(y-cy)/ry,c=(z-cz)/rz,k0=Math.sqrt(a*a+b*b+c*c);if(k0<1e-4)return -Math.min(rx,ry,rz);const a2=a/rx,b2=b/ry,c2=c/rz;return k0*(k0-1)/Math.sqrt(a2*a2+b2*b2+c2*c2)};
 const cone=(x,y,z,A,Bb,ra,rb)=>{const bx=Bb[0]-A[0],by=Bb[1]-A[1],bz=Bb[2]-A[2],px=x-A[0],py=y-A[1],pz=z-A[2],h=clamp((px*bx+py*by+pz*bz)/(bx*bx+by*by+bz*bz),0,1);return Math.hypot(px-bx*h,py-by*h,pz-bz*h)-mix(ra,rb,h)};
 /* Ellipsoïde allongé le long d'un membre : s = abscisse, o = décalage avant, w = décalage latéral */
@@ -49,10 +50,10 @@ const limb=(O,D)=>{const F=[1,0,0],G=cross(D,F);return (x,y,z,s,f,g,rs,rf,rg)=>{
 const armL=limb(SHO,AD),foreL=limb(ELB,AD);
 function hairSdf(x,y,z){const q=Math.sin(x*1.5+z*.5)*.16+Math.sin(z*1.7-x*.6)*.14; // mèches
  let h=ell(x,y,z,-.6,147.4,0,9.3,7.7,7.2)+q*sst(146,151,y);h=smin(h,ell(x,y,z,4.6,151.2,.8,4.7,3.4,5.6)+q,2.4);
- return Math.max(h,146.4+sst(2,8,x)*1.8-y)}
+ return smax(h,146.2+sst(2,8,x)*1.6-y,2.6)}
 function bodySdf(x,y,z){const az=Math.abs(z);
  let d=1e9;
- if(y<131){
+ if(y<135){
   d=ell(x,y,az,-.4,107.5,0,9.6,18.5,13.6);                         // cage thoracique
   d=smin(d,ell(x,y,az,-1.2,117,6,7.6,8,9.6),5);                    // haut du thorax
   d=smin(d,ell(x,y,az,0,90,0,8.2,14,11.4),6);                      // taille
@@ -60,10 +61,10 @@ function bodySdf(x,y,z){const az=Math.abs(z);
   d=smin(d,ell(x,y,az,5.4,113.6,6.6,4.6,5.9,7.4),2.6);             // pectoral
   d=smin(d,ell(x,y,az,-3.4,106,10.4,5.6,13,4.6),4);                // grand dorsal
   d=smin(d,ell(x,y,az,-6,114,6.2,3.4,8,5.4),3);                    // omoplate
-  d=smin(d,cone(x,y,az,[-2.4,129,2.4],[-2.4,121.8,12.5],3.4,3.2),5); // trapèze
+  d=smin(d,cone(x,y,az,[-2.4,129,2.4],[-2.4,121.8,12.5],3,3.2),6.5); // trapèze
   d+=Math.exp(-(z*z)/2.2)*sst(-3,-8,x)*1.1*sst(82,92,y)*(1-sst(122,128,y)); // gouttière du dos
  }
- if(y>116)d=smin(d,cone(x,y,az,[-1.7,121,0],[.2,136,0],5.5,5.1),3.4);  // cou
+ if(y>116)d=smin(d,cone(x,y,az,[-1.7,121,0],[.1,136,0],5.5,4.6),3.4);  // cou
  if(az>7&&y<134){                                                  // bras
   let a=armL(x,y,az,2,0,.6,8.2,6,6.1);                             // deltoïde
   a=smin(a,cone(x,y,az,SHO,ELB,5,3.7),2.5);
@@ -74,18 +75,32 @@ function bodySdf(x,y,z){const az=Math.abs(z);
   d=smin(d,a,3.6);
  }
  if(y>126){                                                        // tête
-  let h=ell(x,y,z,-.5,143.4,0,9,9.1,7.6);
-  h=smin(h,ell(x,y,z,2.4,137.2,0,6.5,6.9,5.6),3);
-  h=smin(h,ell(x,y,z,6.6,132.9,0,2.2,2.2,2.7),2.4);                // menton
-  h=smin(h,cone(x,y,z,[7.9,141.4,0],[9.8,138.6,0],.9,1.35),1.4);   // nez
-  h=smin(h,ell(x,y,az,7.1,143.4,3,1.6,.9,2.6),1.3);                // arcade
-  h=smin(h,ell(x,y,az,-.4,139.9,7.5,2,2.9,1.1),.7);                // oreille
-  h=smin(h,ell(x,y,z,7.7,135.7,0,1.2,.75,1.9),.8);                 // bouche
+  let h=ell(x,y,z,-.8,143.9,0,9.1,9,7.5);                          // crâne
+  h=smin(h,ell(x,y,z,2.3,137.8,0,6.4,6.9,5.35),3);                    // face
+  h=smin(h,cone(x,y,az,[-.8,136.9,3.7],[6,133,1],1.3,1.5),2.6); // mâchoire
+  h=smin(h,ell(x,y,z,6.9,132.8,0,1.9,1.9,2.4),2);                  // menton
+  h=smin(h,ell(x,y,az,5.3,139,3.9,1.9,1.5,1.8),2);                 // pommette
+  h=smin(h,ell(x,y,az,6.9,143.7,2.9,1.35,.9,2.3),1.8);                // arcade
+  h=smin(h,cone(x,y,z,[7.8,141.8,0],[9.9,138.7,0],.75,1.1),1.3);   // arête et pointe du nez
+  h=smin(h,ell(x,y,az,8.8,138.1,1,1,.75,.75),.6);                  // narines
+  h=smin(h,ell(x,y,z,7.9,136.3,0,1.1,.5,1.7),.6);                  // lèvres
+  h=smin(h,ell(x,y,z,7.8,135.2,0,1.15,.6,1.5),.6);
   h=smin(h,hairSdf(x,y,z),.9);
   d=smin(d,h,2.2);
  }
  return Math.max(d,85-y);
 }
+/* Oreille droite : pavillon incliné vers l'arrière et décollé de 24°, avec ourlet, conque, tragus et lobe */
+const EAR=(()=>{const a=12*RAD,b=24*RAD,U=[Math.cos(a)*Math.cos(b),Math.sin(a)*Math.cos(b),-Math.sin(b)],V=[-Math.sin(a),Math.cos(a),0];return {C:[-1.1,140.2,7.35],U,V,N:cross(U,V)}})();
+function earSdf(x,y,z){const p=[x-EAR.C[0],y-EAR.C[1],z-EAR.C[2]],u=dot(p,EAR.U),v=dot(p,EAR.V),w=dot(p,EAR.N);
+ const a=mix(1.35,2.05,sst(-3,1.6,v)),q=Math.hypot(u/a,v/3.15);
+ let d=ell(u,v,w,0,0,-.1,a,3.15,.6);
+ d=smin(d,ell(u,v,w,.6,-.1,-1,1.4,2.5,1.2),.6);                         // attache
+ d=smax(d,-ell(u,v,w,.35,-.35,.75,1.05,1.45,1),.35);                    // conque
+ d=smin(d,Math.hypot((q-.88)*1.9,w-.3)-mix(.22,.44,sst(-2.4,-.6,v)),.3); // ourlet
+ d=smin(d,Math.hypot((q-.5)*1.9,w-.2)-.3*sst(.7,-.3,u)*sst(-1.9,-.8,v),.3); // pli intérieur
+ d=smin(d,ell(u,v,w,1.35,-.5,.15,.5,.7,.6),.35);                        // tragus
+ return smin(d,ell(u,v,w,.4,-2.65,.05,1.05,.95,.55),.5)}               // lobe
 const thighS=limb(HIP,LD);
 function shortsSdf(x,y,z){const az=Math.abs(z);
  let d=smin(ell(x,y,az,-.4,81,0,9.9,10.5,13.3),Math.max(ell(x,y,az,-.5,80,0,10.5,24,13.9),81-y),2);
@@ -105,15 +120,22 @@ function legSdf(x,y,z){
  d=smin(d,ell(x,y,z,-2.9,-47.5,-1.9,3.6,8.8,3),1.3);                   // mollet interne
  d=smin(d,ell(x,y,z,-2.6,-46,2,3.4,8,2.9),1.3);                // mollet externe
  d=smin(d,ell(x,y,z,-1.4,-56,0,2.8,9,3.3),2.5);                    // soléaire
+ d=smin(d,ell(x,y,z,-.3,-69.6,1.5,1.5,1.8,1.5),1);d=smin(d,ell(x,y,z,.1,-70.4,-1.5,1.5,1.8,1.4),1);   // malléoles
  return Math.max(d,y+13)}
 /* Chaussure : cheville à l'origine, semelle à y = -6 */
 function shoeSdf(x,y,z){
- const w=mix(3.1,4.5,sst(-5,10,x))-sst(12,18,x)*1.6,zc=z-.4*sst(4,14,x);
- const q=[Math.abs(x-6)-10.4,Math.abs(y+4.7)-.5,Math.abs(zc)-w+1.2],o=Math.hypot(Math.max(q[0],0),Math.max(q[1],0),Math.max(q[2],0))+Math.min(Math.max(q[0],q[1],q[2]),0)-1;
- let u=cone(x,y,zc,[-1.2,-1.2,0],[11.5,-3,0],4,2.9);
- u=smin(u,cone(x,y,z,[-.6,3.4,0],[-.8,-1,0],3.7,3.9),2);
- u=Math.max(u,y-4.2-(x<-2?1:0)*.8);
- return Math.max(smin(o,u,.9),-6-y)}
+ const c2=(a,b,ra,rb)=>{const bx=b[0]-a[0],bz=b[1]-a[1],h=clamp(((x-a[0])*bx+(z-a[1])*bz)/(bx*bx+bz*bz),0,1);return Math.hypot(x-a[0]-bx*h,z-a[1]-bz*h)-mix(ra,rb,h)};
+ /* Semelle : empreinte (talon, voûte, avant-pied, pointe) extrudée, pointe légèrement relevée */
+ const out=smin(c2([-1.9,0],[6,.3],3.35,3),c2([10.4,.7],[14,.1],4.15,3.3),4),up=y-sst(11,18,x)*1.5;
+ const top=mix(-2.9,-3.9,sst(-2,9,x)),h=(top+6)/2,a=out+.75-sst(-4,-6,y)*.25,b=Math.abs(up-(top-6)/2)-h+.75;
+ const sole=Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-.75;
+ /* Tige : talon, cou-de-pied, avant-pied */
+ const zz=(z-.5*sst(4,11,x))/mix(1,1.32,sst(1,10,x));
+ let u=cone(x,y,z,[-1.1,3.4,0],[-1.5,-2.6,0],2.95,3.35);
+ u=smin(u,cone(x,y,zz,[.4,-.6,0],[8.6,-2.7,0],3.6,2.75),2.6);
+ u=smin(u,ell(x,up,z,11.6,-3.5,.4,5.5,2.75,3.9),2.4);
+ u=smax(u,y-(3.3-(Math.min(x,3)+1)*.3)-Math.max(0,x-3)*3,.5);                                       // ouverture, plus haute au talon
+ return smin(sole,u,.35)}
 /* Mains : poignet à l'origine, x vers les doigts, y pouce, z paume */
 function fistSdf(x,y,z){let d=ell(x,y,z,3.6,0,-.9,3.8,3.2,1.8);
  for(let i=0;i<4;i++){const yy=2.4-i*1.6;d=smin(d,cone(x,y,z,[6.6,yy,-.9],[7.7,yy,1.6],1.05,1),.5);d=smin(d,cone(x,y,z,[7.7,yy,1.6],[5,yy,2.9],1,.9),.5)}
@@ -125,7 +147,7 @@ function flatSdf(x,y,z){let d=ell(x,y,z,4,0,0,4.4,3.5,1.4);
  return smin(d,cone(x,y,z,[-2,0,0],[2,0,0],2.3,2),1.6)}
 
 /* Maillage par « surface nets » : on ne visite que les blocs proches de la surface */
-function mesh(f,lo,hi,c){
+function mesh(f,lo,hi,c,f0=f){
  const n=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/c/4)*4+1),N=n[0]*n[1]*n[2],g=new Float32Array(N).fill(9),ix=(i,j,k)=>i+n[0]*(j+n[1]*k);
  const cells=[];
  for(let k=0;k<n[2]-1;k+=4)for(let j=0;j<n[1]-1;j+=4)for(let i=0;i<n[0]-1;i+=4){
@@ -143,8 +165,8 @@ function mesh(f,lo,hi,c){
   const u=st[(ax+1)%3],w=st[(ax+2)%3],A=vid.get(a),b=vid.get(a-u),d=vid.get(a-u-w),e=vid.get(a-w);
   if(b==null||d==null||e==null)continue;s0<0?I.push(A,b,d,A,d,e):I.push(A,d,b,A,e,d)}
  const Nn=new Float32Array(P.length),h=.35;
- for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2];const m=nrm([f(x+h,y,z)-f(x-h,y,z),f(x,y+h,z)-f(x,y-h,z),f(x,y,z+h)-f(x,y,z-h)]);
-  const o=f(x,y,z);if(Math.abs(o)<1){P[i]-=m[0]*o;P[i+1]-=m[1]*o;P[i+2]-=m[2]*o}Nn[i]=m[0];Nn[i+1]=m[1];Nn[i+2]=m[2]}
+ for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2];const m=nrm([f0(x+h,y,z)-f0(x-h,y,z),f0(x,y+h,z)-f0(x,y-h,z),f0(x,y,z+h)-f0(x,y,z-h)]);
+  const o=f0(x,y,z);if(Math.abs(o)<1){P[i]-=m[0]*o;P[i+1]-=m[1]*o;P[i+2]-=m[2]*o}Nn[i]=m[0];Nn[i+1]=m[1];Nn[i+2]=m[2]}
  return {P:new Float32Array(P),N:Nn,I}}
 
 /* ---------- Poids des os ---------- */
@@ -163,6 +185,7 @@ function wShorts(x,y,z){const S=z>=0?'R':'L',az=Math.abs(z),W={};const s=(y-HIP[
  const side=sst(-2.5,2.5,z),[a,b,c]=tri(s,2.5,9);W[B.pel]=a;
  W[B.hiHR]=b*side;W[B.hiHL]=b*(1-side);W[B.thR]=c*side;W[B.thL]=c*(1-side);return W}
 function wLeg(x,y){const W={},s=-y,[a,b,c]=tri(s,TH,7.5),f=sst(69,74,s);W[B.thR]=a;W[B.knHR]=b;W[B.shR]=c*(1-f);W[B.fooR]=c*f;return W}
+const wHead=()=>({[B.hea]:1});
 function wShoe(x){const t=sst(8,13.5,x);return {[B.fooR]:1-t,[B.toeR]:t}}
 
 /* ---------- Muscles : zones douces au repos ---------- */
@@ -196,7 +219,7 @@ function rbox(w,h,d,r,col){const P=[],N=[],C=[],I=[],K=5;
 function lathe(prof,K=28){const P=[],N=[],C=[],I=[];
  for(let s=0;s<prof.length-1;s++){const [x0,r0]=prof[s],[x1,r1,col]=prof[s+1],dx=x1-x0,dr=r1-r0,l=Math.hypot(dx,dr)||1,nx=-dr/l,nr=dx/l,b=P.length/3;
   for(let i=0;i<=K;i++){const a=i/K*2*Math.PI,c=Math.cos(a),q=Math.sin(a);P.push(x0,r0*c,r0*q,x1,r1*c,r1*q);N.push(nx,nr*c,nr*q,nx,nr*c,nr*q);C.push(...col,...col)}
-  for(let i=0;i<K;i++){const a=b+i*2;I.push(a,a+1,a+3,a,a+3,a+2)}}
+  for(let i=0;i<K;i++){const a=b+i*2;I.push(a,a+3,a+1,a,a+2,a+3)}}
  return {P,N,C,I}}
 const hex=h=>[1,3,5].map(i=>Math.pow(parseInt(h.slice(i,i+2),16)/255,2.2));
 const IRON=hex('#17191f'),IRON2=hex('#2a2e38'),STEEL=hex('#c9ced8'),PAD=hex('#2b2f3a'),FRM=hex('#e8eaee'),ORA=hex('#ff5a1f'),BND=hex('#ffc21a'),MAT=hex('#ffffff'),WOOD=hex('#f2f3f5');
@@ -212,7 +235,7 @@ function ik3(P,Q,l1,l2,pole){let v=sub(Q,P),d=len(v);const n=nrm(v);d=clamp(d,Ma
  const a=(l1*l1+d*d-l2*l2)/(2*d),h=Math.sqrt(Math.max(l1*l1-a*a,0));let e=mad(pole,n,-dot(pole,n));e=len(e)<1e-3?[0,0,1]:nrm(e);
  return [add(mad(P,n,a),mul(e,h)),mad(P,n,d),e]}
 const flip=v=>[v[0],v[1],-v[2]];
-function solve(P){const M=[],set=(b,q,o0,o)=>{M[B[b]]={q,o0,o}};
+function solve(P){const br=P.br||0,M=[],set=(b,q,o0,o)=>{M[B[b]]={q,o0,o}};
  const t=P.t*RAD,dir=[Math.cos(t),-Math.sin(t),0],up=P.lean?nrm([dir[0],dir[1],Math.tan(P.lean*RAD)]):dir;
  let fw=[Math.sin(-t),-Math.cos(-t)*-1,0];fw=[-Math.sin(t),-Math.cos(t),0];
  const roll=qax(up,P.roll||0),pf=qrot(roll,fw),p0=W3(P.p,P.pz||0),c0=mad(p0,up,43);
@@ -225,12 +248,12 @@ function solve(P){const M=[],set=(b,q,o0,o)=>{M[B[b]]={q,o0,o}};
  const qS=slerp(qP,qC,.5);
  set('pel',qP,[0,80,0],p0);set('spi',qS,[0,101,0],md);set('che',qC,cq0,c0);
  const hu=qrot(qax(side,-(P.hd||0)),uU),hf=qrot(qax(side,-(P.hd||0)),pf);let qH=qs(hu,hf);if(P.hy||P.tw)qH=qmul(qax(hu,(P.hy||0)+(P.tw||0)*.5),qH);
- const nb=add(c0,qrot(qC,[-1.2,1,0]));set('nec',slerp(qC,qH,.5),[-1.2,124,0],nb);
+ const nb=add(c0,qrot(qC,[-1.2,1+br*.3,0]));set('nec',slerp(qC,qH,.5),[-1.2,124,0],nb);
  const hb=add(nb,qrot(slerp(qC,qH,.5),[1.2,9,0]));set('hea',qH,[0,133,0],hb);
  const out={M,joints:{p:p0,c:c0,head:add(hb,qrot(qH,[0,10,0]))},hand:{},foot:{}};
  for(const s of ['R','L']){const L=s==='L',m=L?flip:v=>v;
   /* Bras : l'épaule accompagne le bras (rythme scapulo-huméral) */
-  const S0=add(c0,qrot(qC,m(sub(SHO,cq0)))),flat=L?(P.flatL??P.flat):P.flat;
+  const S0=add(c0,qrot(qC,add(m(sub(SHO,cq0)),[br*.25,br*.55,0]))),flat=L?(P.flatL??P.flat):P.flat;
   let T;const ab=L?(P.abL??P.ab):P.ab;
   if(ab!=null){const a=ab*RAD,k=(P.fl||0)*RAD,l=P.La||55;T=add(S0,qrot(qC,m([Math.sin(k)*l*Math.sin(a),-Math.cos(a)*l,Math.cos(k)*Math.sin(a)*l])))}
   else{const h=L?(P.fh||P.h):P.h,hz=L?(P.fhz??P.hz):P.hz,hr=L&&P.fhr||P.hr||[2,-54];
@@ -289,7 +312,7 @@ void main(){if(uD==1){o=vec4(1);return;}
  if(uK==9){float s=1.-shad(.002),r=0.;for(int i=0;i<4;i++){vec2 d=vP.xz-uF[i].xy;r+=uF[i].w*exp(-dot(d,d)/(uF[i].z*uF[i].z));}
   float f=1.-smoothstep(95.,150.,length(vP.xz-uE.xz*.0));o=vec4(uS*.18,(s*.30+min(r,.42)*(1.-s*.5))*f);o.rgb*=o.a;return;}
  vec3 c=vC,sk=vec3(.60,.315,.185),q=vQ;float sp=.12,gl=22.,wrap=.35,sss=0.;float az=abs(q.z);
- if(uK==0||uK==2||uK==4){sss=1.;c=sk;}
+ if(uK==0||uK==2||uK==4||uK==10){sss=1.;c=sk;}
  if(uK==0){
   float neck=length(vec2(q.z/7.4,(q.y-127.)/(q.x>0.?12.5:8.5)))-1.,arm=length(vec2((az-22.5)/9.6,(q.y-114.5)/15.5))-1.;
   float sh=min(min(neck*8.,arm*8.),131.-q.y);if(q.y<101.&&az<17.)sh=max(sh,1.);if(az>17.5)sh=-1.;
@@ -297,20 +320,27 @@ void main(){if(uD==1){o=vec4(1);return;}
   c=mix(c,wh,inS);float tr=inS*(1.-aa(min(neck*8.,arm*8.)-1.15))*step(100.,q.y);c=mix(c,vec3(.035,.04,.055),tr);
   if(inS>.5){sss=0.;sp=.04;}
   if(q.y>130.&&uK==0){
-   float ln=q.y-(136.4+smoothstep(-6.,-1.,q.x)*2.6+smoothstep(1.2,3.8,q.x)*7.+smoothstep(4.,8.,q.x)*2.3-smoothstep(4.5,1.,az)*smoothstep(3.,7.,q.x)*.9);
-   float ear=length((vec2(q.x,q.y)-vec2(-.4,139.9))/vec2(2.9,3.7))-1.;if(az>5.)ln=min(ln,ear*3.);
-   float hr=smoothstep(0.,q.x>3.?.6:2.6,ln)*mix(.62,1.,smoothstep(139.,146.,q.y));vec3 hc=vec3(.034,.020,.014)*(1.+.5*sin(q.x*1.5+q.z*.5)*smoothstep(147.,150.,q.y));
+   float bot=mix(135.2,138.6,smoothstep(-4.5,-.5,q.x)),ln=max(min(2.5-q.x+.12*(q.y-140.),q.y-bot),q.y-144.6-smoothstep(2.,7.4,q.x)*3.-smoothstep(3.5,1.,az)*smoothstep(4.,7.,q.x)*.5);
+   float hr=smoothstep(0.,mix(.5,1.5,smoothstep(143.,138.,q.y)),ln)*mix(.1,1.,smoothstep(135.5,144.2,q.y));vec3 hc=vec3(.034,.020,.014)*(1.+.5*sin(q.x*1.5+q.z*.5)*smoothstep(147.,150.,q.y));
    c*=1.-.14*exp(-pow(length((vec2(q.y,az)-vec2(141.,3.2))/vec2(2.,2.6)),2.))*step(4.,q.x);
-   if(q.x>4.){vec2 e=vec2((az-3.15)/1.12,(q.y-140.9)/1.28);float lid=q.y-(142.6-uY*2.9);c=mix(c,vec3(.018,.012,.012),(1.-aa((length(e)-1.)*1.2))*(1.-aa(lid)));float cl=q.y-(139.95+.16*(az-3.15)*(az-3.15));c=mix(c,vec3(.10,.04,.03),(1.-aa(abs(cl)-.17))*(1.-aa(abs(az-3.15)-1.3))*step(.6,uY));
-    vec2 g=vec2((az-3.0)/.34,(q.y-141.45)/.36)-vec2(sign(q.z)*.3,0.);c=mix(c,vec3(.95),(1.-aa((length(g)-1.)*.4))*step(uY,.2));
+   if(q.x>4.){vec2 d=vec2(az-3.1,q.y-140.95);float op=.74-uY*2.1,lo=max(length(d*vec2(.72,1.))-1.02,d.y-op),in1=1.-aa(lo);
+    float sg=sign(q.z),rr=length(d+vec2(.12,-.08));vec3 ey=mix(vec3(.86,.87,.89),vec3(.13,.055,.025),1.-aa(rr-.86));ey=mix(ey,vec3(.008),1.-aa(rr-.45));ey=mix(ey,vec3(.95),1.-aa(length(d-vec2(sg*.28-.1,.42))-.2));ey*=mix(.62,1.,smoothstep(1.,.3,d.y));
+    c=mix(c,ey,in1*step(uY,.4));float lid=uY>.4?abs(d.y+.55-.12*d.x*d.x)-.16:abs(max(length(d*vec2(.72,1.))-1.08,d.y-op-.06))-.17;c=mix(c,vec3(.045,.02,.016),(1.-aa(lid))*(1.-aa(abs(d.x)-1.5))*(uY>.4?1.:aa(d.y-.05)));sss*=1.-in1*step(uY,.4);
     float by=q.y-(144.1-.09*(az-3.2)*(az-3.2));c=mix(c,hc,(1.-aa(abs(by)-.55))*(1.-aa(abs(az-3.3)-1.95)));
     float my=q.y-(135.75+.05*q.z*q.z);c=mix(c,vec3(.45,.17,.13),(1.-aa(abs(my)-.2))*(1.-aa(az-1.75))*.9);}
    c=mix(c,hc,hr);sss*=1.-hr;sp=mix(sp,.1,hr);}
  }
+ if(uK==10){float k=length((q.xy-vec2(-.7,139.8))/vec2(1.3,1.9));c*=mix(vec3(.62,.50,.46),vec3(1.),smoothstep(.35,1.25,k));c=mix(c,c*vec3(1.06,.90,.86),.6);}
  if(uK==1){c=vec3(.028,.032,.045);sp=.05;float s=(q.y-80.)*-.9925+(az-7.4)*.1219;c=mix(c,vec3(1.,.105,.012),(1.-aa(abs(s-18.6)-.55)));c=mix(c,vec3(.10,.11,.14),aa(s-19.9)*.6);}
  if(uK==2){float s=-q.y;c=mix(c,vec3(.88,.89,.92),aa(s-63.5));if(s>63.5)sss=0.;c=mix(c,vec3(.035,.04,.055),(1.-aa(abs(s-65.4)-.5)));}
- if(uK==3){sp=.1;c=vec3(.90,.91,.94);c=mix(c,vec3(1.,.105,.012),(1.-aa(abs(q.x-q.y*.55-4.6)-.8))*(1.-aa(q.y-.6))*aa(az-1.8)+(1.-aa(q.x+4.2))*aa(q.y+1.)*.0);
-  c=mix(c,vec3(.035,.04,.055),(1.-aa(q.y+4.3)));c=mix(c,vec3(1.,.105,.012),(1.-aa(q.x+3.4))*aa(q.y+4.)*(1.-aa(abs(q.y+.4)-1.5)));c=mix(c,vec3(.035,.04,.055),aa(q.y-3.3));}
+ if(uK==3){sp=.1;vec3 wh=vec3(.90,.91,.94),dk=vec3(.035,.04,.055),or=vec3(1.,.105,.012);float up=q.y-smoothstep(11.,18.,q.x)*1.5,top=mix(-2.9,-3.9,smoothstep(-2.,9.,q.x)),az=abs(q.z-.3);
+  c=wh;float u=aa(q.y-top);
+  c=mix(c,or,u*(1.-aa(abs(q.x-2.6-(q.y+1.)*.75)-.75))*aa(az-1.9)*(1.-aa(q.y-1.6)));      // bande latérale
+  c=mix(c,or,u*(1.-aa(q.x+3.9))*(1.-aa(abs(q.y-1.1)-1.2)));                              // languette du talon
+  float tg=(1.-aa(az-1.55))*aa(q.x-1.6)*(1.-aa(q.x-9.2))*u;c=mix(c,vec3(.30,.33,.40),tg); // languette et lacets
+  c=mix(c,wh*1.05,tg*(1.-aa(abs(fract((q.x-1.6)/1.5)-.5)*1.5-.42)));
+  c=mix(c,vec3(.74,.77,.83),(1.-aa(abs(q.y-top)-.16)));                                   // jonction semelle
+  c=mix(c,dk,1.-aa(up+5.05));c=mix(c,dk,aa(q.y-(2.8-(q.x+1.)*.3))*(1.-aa(q.x-2.9)));}
  if(uK==6)c=uS*.60;
  float h=clamp(vH,0.,1.);if(uO!=0.)h*=uK<2?smoothstep(-3.,2.5,q.z):uO>0.?1.:0.;h=h*h*(3.-2.*h);vec3 hot=mix(vec3(1.,.30,.05),vec3(1.,.075,.012),h);c=mix(c,hot,h*.94);
  float nl=dot(N,L),s=shad(.0035+.004*(1.-max(nl,0.)));float df=max(0.,(nl+wrap*sss*.6)/(1.+wrap*sss*.6));
@@ -343,9 +373,12 @@ function init(){if(ready||dead)return ready;
  pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pg));
  for(const n of ['uB','uVP','uLP','uH','uD','uK','uE','uS','uT','uF','uO','uY'])U[n]=gl.getUniformLocation(pg,n);
  parts=[];
- parts.push([vao(skin(mesh(bodySdf,[-14,75,-66],[14,158,66],1.35),wBody,0),0),0]);
+ parts.push([vao(skin(mesh((x,y,z)=>Math.max(bodySdf(x,y,z),y-129.5),[-14,75,-66],[14,133,66],1.35,bodySdf),wBody,0),0),0]);
+ parts.push([vao(skin(mesh((x,y,z)=>Math.max(bodySdf(x,y,z),128.5-y),[-13,126,-11],[14,158,11],.95,bodySdf),wBody,0),0),0]);
+ const er=mesh(earSdf,[-5,135,4.5],[3,146,11],.36),n0=er.P.length/3,mz=A=>{const o=new Float32Array(A.length*2);o.set(A);for(let i=0;i<A.length;i++)o[A.length+i]=i%3===2?-A[i]:A[i];return o};
+ parts.push([vao(skin({P:mz(er.P),N:mz(er.N),I:er.I.concat(er.I.map((_,i,I)=>n0+I[i-i%3+[0,2,1][i%3]]))},wHead,9),10),0]);
  parts.push([vao(skin(mesh(shortsSdf,[-14,54,-24],[13,92,24],1.35),wShorts,1),1),0]);
- const lm=skin(mesh(legSdf,[-11,-76,-10],[11,-6,10],1.35),wLeg,2),sm=skin(mesh(shoeSdf,[-8,-8,-7],[20,8,7],.95),wShoe,3);
+ const lm=skin(mesh(legSdf,[-11,-76,-10],[11,-6,10],1.35),wLeg,2),sm=skin(mesh(shoeSdf,[-8,-8,-7],[20,8,7],.72),wShoe,3);
  parts.push([vao(lm,2),1],[vao(sm,3),2]);
  for(const k of ['fist','flat']){const m=mesh(k==='fist'?fistSdf:flatSdf,[-5,-6,-5],[15,8,6],.62);G[k]=vao(m,4)}
  G.bell=vao(bell(),5);G.kb=vao(kettle(),5);
@@ -404,11 +437,13 @@ function gear(A,P,sk){const o=[],box=(c,w,h,d,ang=0,r=1.4,col=PAD)=>{const a=ang
  return o}
 
 /* ---------- Animation ---------- */
-const val=(a,b,u)=>Array.isArray(a)&&Array.isArray(b)?a.map((v,i)=>mix(v,b[i]??v,u)):typeof a==='number'&&typeof b==='number'?mix(a,b,u):a;
+/* Passage d'une étape à l'autre : cubique monotone, sans à-coup au milieu du geste ni dépassement aux extrémités */
+const cub=(p,a,b,n,u)=>{const d=b-a,l=p==null?d:a-p,r=n==null?d:n-b,t=(x,y)=>x*y<=0?0:2*x*y/(x+y),m0=p==null?d:t(l,d),m1=n==null?d:t(d,r),u2=u*u,u3=u2*u;return a+(3*u2-2*u3)*d+(u3-2*u2+u)*m0+(u3-u2)*m1};
+const val=(p,a,b,n,u)=>Array.isArray(a)&&Array.isArray(b)?a.map((v,i)=>cub(Array.isArray(p)?p[i]:null,v,b[i]??v,Array.isArray(n)?n[i]:null,u)):typeof a==='number'&&typeof b==='number'?cub(typeof p==='number'?p:null,a,b,typeof n==='number'?n:null,u):a;
 const REST={p:[120,80],t:-90,f:[120,154],fa:0,ffa:0};
 function keys(A){if(A.K)return A.K;let prev=Object.assign({},REST,A.b||{});return A.K=A.k.map(k=>prev=Object.assign({},prev,k))}
 function pose(id,u){const A=typeof id==='string'?POSES[id]:id,K=keys(A),n=K.length-1,x=clamp(u,0,1)*n,i=Math.min(Math.floor(x),n-1),f=x-i,o={};
- for(const k in K[i])o[k]=val(K[i][k],K[i+1][k]??K[i][k],f);return o}
+ for(const k in K[i])o[k]=val(i?K[i-1][k]:null,K[i][k],K[i+1][k]??K[i][k],i+2<=n?K[i+2][k]:null,f);return o}
 /* Cadrage : on projette les articulations de toutes les étapes et on recule jusqu'à tout voir */
 const FOV=22*RAD;
 function bounds(id){const A=POSES[id];if(A.bb)return A.bb;const pts=[];for(const u of [0,.5,1]){const P=pose(id,u),s=solve(P);for(const k in s.joints){const j=s.joints[k],r=k==='head'?13:k[0]==='h'&&A.w?12:7;for(const d of [[r,0,0],[-r,0,0],[0,r,0],[0,-r,0],[0,0,r],[0,0,-r]])pts.push(add(j,d))}}
@@ -427,7 +462,7 @@ const S0=[1,1,1];
 function draw(ctx,id,u,o={}){if(!init()||gl.isContextLost())return false;const A=POSES[id];if(!A)return false;
  const w=ctx.canvas.width,h=ctx.canvas.height;if(!w||!h)return false;
  if(cv.width<w||cv.height<h){cv.width=Math.max(cv.width,w);cv.height=Math.max(cv.height,h)}
- const P=pose(id,u);P.floors=A.floors;const sk=solve(P),GR=gear(A,P,sk);
+ const P=pose(id,u);P.floors=A.floors;P.br=o.br||0;P.hd=(P.hd||0)-(o.br||0)*.8;const sk=solve(P),GR=gear(A,P,sk);
  const pad=Object.assign({x:.06,t:.07,b:.08},o.pad),cam=camera(id,o.yaw??A.yaw??35,o.pitch??A.pitch??10,w/h,pad);
  const vp=cam.vp;if(cam.off)for(let i=0;i<4;i++)vp[i*4+1]+=cam.off*vp[i*4+3];
  const L=nrm([.42,.86,.62]),mid=[sk.joints.p[0]*.5+sk.joints.c[0]*.5,45,0],lp=m4(ortho(112,10,460),look(mad(mid,L,230),mid));
@@ -458,8 +493,11 @@ function draw(ctx,id,u,o={}){if(!init()||gl.isContextLost())return false;const A
  ctx.clearRect(0,0,w,h);ctx.drawImage(cv,0,0,w,h,0,0,w,h);return true}
 
 /* Position dans la répétition : tp = [phase 1, tenue, phase 2, tenue] en secondes */
-const ease=k=>(1-Math.cos(Math.PI*k))/2;
+/* Vitesse d'une vraie répétition : départ et arrivée amortis sur une demi-seconde, régulière entre les deux ;
+   la montée part plus franchement qu'elle ne finit. */
+const ease=(k,T,a=.45,b=.45)=>{let p=Math.min(.6,a*1000/T),q=Math.min(.6,b*1000/T);if(p+q>1){const s=p+q;p/=s;q/=s}
+ const A=1-(p+q)/2,R=(x,r)=>{x/=r;return r*(x*x*x-x*x*x*x/2)};return (k<p?R(k,p):k>1-q?A-R(1-k,q):p/2+k-p)/A};
 function phase(tp,ms){const T=(tp||[1.2,.3,1.2,.4]).map(x=>Math.max(x,0)*1000),tot=T.reduce((a,b)=>a+b,0)||1;let t=ms%tot;
- for(let i=0;i<4;i++){if(t<T[i]||i===3){const k=T[i]?clamp(t/T[i],0,1):1;return {i,k,u:i===0?ease(k):i===1?1:i===2?1-ease(k):0}}t-=T[i]}}
+ for(let i=0;i<4;i++){if(t<T[i]||i===3){const k=T[i]?clamp(t/T[i],0,1):1;return {i,k,u:i===0?ease(k,T[0]):i===1?1:i===2?1-ease(k,T[2],.3,.6):0}}t-=T[i]}}
 return {draw,phase,solve,pose,has:id=>!!POSES[id],get ok(){return !dead},init,onLost:f=>lost=f,hex}
 })();

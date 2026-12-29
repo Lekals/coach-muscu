@@ -19,8 +19,7 @@ Le carnet est enregistré sur le téléphone (localStorage) et sauvegardé en li
 | `src/seance.js` | Séance plein écran : séries, repos, records, corrections |
 | `src/stage.js`, `src/ds.js` | Scène de l'avatar (lignes vers les muscles), icônes, biseaux, anneau |
 | `src/app.js` | Accueil, bibliothèque, carnet, envoi au coach, sauvegarde |
-| `src/systeme.css` | Design system fond nuit (écrans marqués `.vc`) |
-| `src/style.css`, `src/page.html` | Style des écrans pas encore refaits, structure |
+| `src/style.css`, `src/page.html` | Design system fond nuit (variables en tête), styles des écrans, structure |
 
 Après une modification :
 

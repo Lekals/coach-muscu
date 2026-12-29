@@ -6,7 +6,7 @@ import base64,hashlib,pathlib,re,sys
 R=pathlib.Path(__file__).parent;S=R/'src';rd=lambda n:(S/n).read_text()
 font=lambda f,n,w:"@font-face{font-family:'%s';font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"%(n,w,base64.b64encode((S/f).read_bytes()).decode())
 css=font('sans.woff2','Sofia Sans','400 900')+'\n'+font('tech.woff2','Oxanium','500 700')+'\n'+rd('style.css')
-js='\n'.join(rd(n) for n in ('programme.js','poses.js','corps.js','perso.js','athlete.js','stage.js','ds.js','seance.js','app.js')).replace("if(typeof module!=='undefined')module.exports=POSES;\n",'')
+js='\n'.join(rd(n) for n in ('programme.js','poses.js','corps.js','perso.js','athlete.js','stage.js','ds.js','seance.js','courbes.js','app.js')).replace("if(typeof module!=='undefined')module.exports=POSES;\n",'')
 def page(pwa):
     head='''<!DOCTYPE html>
 <html lang="fr">

@@ -222,7 +222,7 @@ function renderFiche(id){const e=byId[id],el=$('fiche');
  if(libS)libS.end();libS=liveAvatar(el.querySelector('.stage'),id);$('fx').onclick=closeTop;frames(el)}
 
 /* ---------- Carnet ---------- */
-let carS=null;
+let carS=null,carV='notes';
 function carRows(s){const log=store.get('log',{}),H=hidOf(s);
  const rows=s.ex.filter(x=>!H.includes(x.e)).map(x=>({x,n:byId[x.e].n,l:W.map((w,i)=>{const v=((log[baseKey(i,s)]||{})[x.e]||'').trim();return v&&!/:$/.test(v)?[w.n,v]:null}).filter(Boolean)}));
  W.forEach((w,i)=>{const A=adj(i,s);if(A.sub&&!A.alt)A.ex.filter(x=>!rows.some(r=>r.x.e===x.e)).forEach(x=>{const v=((log[baseKey(i,s)]||{})[x.e]||'').trim();if(v&&!/:$/.test(v))rows.push({x,n:exName(A,x),l:[[w.n,v]]})})});
@@ -233,11 +233,13 @@ function carRows(s){const log=store.get('log',{}),H=hidOf(s);
 function renderCar(){if(carS===null)carS=si;const s=S[carS],D=carRows(s),el=$('car'),y=topOf('car');
  const line=([w,v])=>{const p=v.split(/\s*;\s*/).map(q=>q.match(/^([^:]*):(.*)$/));return p.every(Boolean)?p.map((q,i)=>`<div class="ln"><span>${i?'':w}</span><b class="${/^\D/.test(q[1])?'t':''}">${esc(loadTxt(q[1].trim()))}</b><i>${esc(q[2].trim())}</i></div>`).join(''):`<div class="ln f"><span>${w}</span><i>${esc(v)}</i></div>`};
  el.innerHTML=`<div class="scr"><div class="scroll"><div class="pg0"><header><div class="logo">${LOGO}Atalante</div></header><h1>Carnet</h1><div class="days one" role="group" aria-label="Séance">${S.map((x,i)=>`<button data-cs="${i}" aria-pressed="${i===carS}"><b>${x.sh}</b></button>`).join('')}</div>
- <div class="crs">${D.rows.map(r=>`<div class="cr"><span class="th">${th(r.x.e,s.id)}</span><div><h2>${esc(r.n)}</h2>${r.l.length?r.l.map(line).join(''):`<p class="mute">Rien de noté. Prévu : ${esc(loadTxt(r.x.w.split(',')[0]))}</p>`}</div></div>`).join('')}</div>
+ <div class="chips l vw" role="group" aria-label="Affichage">${[['notes','Séries','list'],['courbes','Courbes','up']].map(([k,t,i])=>`<button class="chip" data-c="8" data-cv="${k}" aria-pressed="${k===carV}">${ic(i)}${t}</button>`).join('')}</div>
+ ${carV==='courbes'?`<div class="cbl">${courbesHtml(s,D.rows)}</div></div></div></div>`:`<div class="crs">${D.rows.map(r=>`<div class="cr"><span class="th">${th(r.x.e,s.id)}</span><div><h2>${esc(r.n)}</h2>${r.l.length?r.l.map(line).join(''):`<p class="mute">Rien de noté. Prévu : ${esc(loadTxt(r.x.w.split(',')[0]))}</p>`}</div></div>`).join('')}</div>
  ${D.fb.length?`<h2 class="t2">Ressenti</h2>${D.fb.map(x=>`<div class="ln f"><span>${x[0]}</span><i>${esc(x[1])}</i></div>`).join('')}`:''}
- <div class="cop">${go('Copier tout le carnet',{id:'ccopy',c:'alt',i:'copy'})}</div><p class="st1" id="ccpd" role="status"></p><textarea class="fr1" id="ccbox" rows="6" readonly hidden aria-label="Carnet en texte"></textarea><div class="panel up" data-c="14" id="sync"></div></div></div></div>`;
+ <div class="cop">${go('Copier tout le carnet',{id:'ccopy',c:'alt',i:'copy'})}</div><p class="st1" id="ccpd" role="status"></p><textarea class="fr1" id="ccbox" rows="6" readonly hidden aria-label="Carnet en texte"></textarea><div class="panel up" data-c="14" id="sync"></div></div></div></div>`}`;
  $$('[data-cs]',el).forEach(b=>b.onclick=()=>{carS=+b.dataset.cs;renderCar()});
- $('ccopy').onclick=async()=>{const txt=['Carnet de charges, bloc 1'].concat(S.map(s=>{const d=carRows(s);return `\n${s.ti}\n`+d.rows.map(r=>`- ${r.n} (prévu ${r.x.w}) : ${r.l.length?r.l.map(x=>x.join(' ')).join(' | '):'pas noté'}`).join('\n')+(d.fb.length?`\nRessenti : ${d.fb.map(x=>x.join(' ')).join(' | ')}`:'')})).join('\n');
+ $$('[data-cv]',el).forEach(b=>b.onclick=()=>{carV=b.dataset.cv;renderCar();$('car').querySelector(`[data-cv="${carV}"]`).focus({focusVisible:false})});
+ if($('ccopy'))$('ccopy').onclick=async()=>{const txt=['Carnet de charges, bloc 1'].concat(S.map(s=>{const d=carRows(s);return `\n${s.ti}\n`+d.rows.map(r=>`- ${r.n} (prévu ${r.x.w}) : ${r.l.length?r.l.map(x=>x.join(' ')).join(' | '):'pas noté'}`).join('\n')+(d.fb.length?`\nRessenti : ${d.fb.map(x=>x.join(' ')).join(' | ')}`:'')})).join('\n');
   try{await navigator.clipboard.writeText(txt);$('ccpd').textContent='Carnet copié.'}catch(e){const t=$('ccbox');t.hidden=false;t.value=txt;t.select();$('ccpd').textContent='Sélectionne le texte ci-dessous et copie-le.';t.scrollIntoView({block:'center'})}};
  watch(el);showSync();frames(el);el.querySelector('.scroll').scrollTop=y}
 

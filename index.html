@@ -195,6 +195,17 @@ dialog.win{position:fixed;inset:auto 0 0;margin:0 auto;width:calc(100% - 24px);m
 .t2{font:600 24px/1.1 var(--t);margin:26px 0 10px}.cop{margin-top:26px}
 #sync{margin:18px 0 28px;padding:18px}#sync .hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px}#sync h2{font:600 20px/1.2 var(--t);display:flex;align-items:center;gap:10px}#sync .hd b{display:flex;align-items:center;gap:6px;color:var(--mu)}#sync .hd .ok{color:var(--ok)}#sync .hd .ko{color:var(--am)}#sync .hd b .i{width:20px;height:20px}#sync .wait .i{animation:turn 1s linear infinite}
 #sync p{margin-top:10px;color:#cdd9f3}#sync code{display:block;margin:12px 0 6px;font:600 20px/1.45 var(--t);color:var(--ink);letter-spacing:.04em;user-select:all;overflow-wrap:anywhere}#sync .fold{border:0;border-top:1px solid var(--ln);margin-top:10px}#sync .fold .go{margin-top:12px;min-height:60px}
+
+/* ---------- Courbes de progression ---------- */
+.chips.vw{margin:14px 0 0;padding-bottom:12px}.vw .chip{flex:1;justify-content:center}.vw .i{width:20px;height:20px}
+.cbl{padding:4px 0 28px}.cbs{font-size:18px;color:#cdd9f3}.cbs b{font:700 24px/1.1 var(--t);color:#fff}.cbi{margin-top:6px;color:var(--mu);font-size:16px}
+.cb{padding:20px 0 18px}.cb~.cb{border-top:1px solid var(--ln)}.cb header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.cb h2{font:700 19px/1.2 var(--b)}.cb header p{margin-top:4px;font-size:16px;color:#cdd9f3}
+.rf{display:inline-block;margin-right:8px;padding:0 7px;font-size:14.5px;line-height:22px;color:var(--vi2);border:1px solid var(--vi)}
+.bd{flex:none;display:flex;align-items:center;gap:6px;font:600 22px/1.1 var(--t);white-space:nowrap;color:#fff}.bd .i{width:22px;height:22px;stroke-width:2.4}.bd.up .i{color:var(--ok)}.bd.flat .i{color:var(--mu)}.bd.down .i{color:var(--am)}
+.cbg{position:relative;height:112px;margin-top:10px;border-bottom:1px solid var(--ln2)}.cbg svg{position:absolute;inset:0;width:100%;height:100%}.cbg path{fill:none;vector-effect:non-scaling-stroke}.cbg .gr{stroke:var(--ln);stroke-width:1;opacity:.5}.cbg .ar{fill:#22e1ff1f}.cbg .li{stroke:var(--cy);stroke-width:2.5;stroke-linejoin:round}.cbg .fu{stroke:var(--mu);stroke-width:2;stroke-dasharray:4 5}
+.cbg i{position:absolute;width:12px;height:12px;margin:-6px;rotate:45deg;background:var(--cy);box-shadow:0 0 0 2px var(--bg)}.cbg i.on{width:16px;height:16px;margin:-8px;border:2px solid #fff}.cbg i.ob{background:var(--bg);border:2px solid var(--mu)}
+.cbx{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));text-align:center;line-height:1.25}.cbx b{display:block;font:600 16px/1.3 var(--t);color:var(--mu)}.cbx span:not(.sr),.cbx em{display:block;font-style:normal;font-size:15px;white-space:nowrap}.cbx span{color:#fff;font-weight:700}.cbx em{color:#cdd9f3}.cbx small{display:block;font-size:13.5px;color:var(--mu)}.cbx .on b{color:var(--cy)}.cbx .ob span,.cbx .ob em{color:var(--mu);font-weight:400}.cbx i{font-style:normal;color:var(--mu)}
+.cbn{border-top:1px solid var(--ln);padding-top:16px;color:var(--mu);font-size:16px}
 </style>
 </head>
 <body>
@@ -1004,7 +1015,7 @@ class Stage{
 return Stage})();
 
 /* Outils du design system : icônes, biseaux, chiffres à largeur fixe, anneau */
-const ICO={x:'M6 6l12 12M18 6L6 18',swap:'M4 8h14l-4-4M20 16H6l4 4',down:'M5 9l7 7 7-7',copy:'M8 8h12v12H8zM16 8V4H4v12h4',cloud:'M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.500a4.300 4.300 0 0 1-.5 8.500z',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',next:'M9 5l7 7-7 7',info:'M12 11v6M12 7v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',time:'M12 7.500V12l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z',list:'M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5',stack:'M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4',aim:'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 2v5M12 17v5M2 12h5M17 12h5',check:'M5 12.500l4.500 4.500L19 7.500',dumb:'M3 9v6M6.500 6.500v11M17.500 6.500v11M21 9v6M6.500 12h11',man:'M12 6.700a2.100 2.100 0 1 0 0-4.200 2.100 2.100 0 0 0 0 4.200zM4.500 9.500c5 1.600 10 1.600 15 0M12 10.600v4.200M12 14.800l-3.400 6M12 14.800l3.400 6',book:'M6 3.500h12.500v17H6A1.500 1.500 0 0 1 4.500 19V5A1.500 1.500 0 0 1 6 3.500zM8.500 3.500v17M12 8.500h3.500M12 12.500h3.500',star:'M12 3l2.600 5.700 6.200.7-4.600 4.200 1.300 6.100L12 16.600 6.500 19.700l1.300-6.100L3.200 9.400l6.200-.7z',load:'M12 3a9 9 0 1 0 9 9',warn:'M12 4l9 16H3zM12 10v4M12 17v.5',search:'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20 20',pause:'M9 6v12M15 6v12',play:'M8 5.500v13l10.500-6.500z',minus:'M5 12h14',plus:'M5 12h14M12 5v14'};
+const ICO={low:'M4 7l6 6 4-4 7 8M15 17h6v-6',up:'M4 17l6-6 4 4 7-8M15 7h6v6',flat:'M5 9.500h14M5 14.500h14',down:'M5 9l7 7 7-7',x:'M6 6l12 12M18 6L6 18',swap:'M4 8h14l-4-4M20 16H6l4 4',copy:'M8 8h12v12H8zM16 8V4H4v12h4',cloud:'M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.500a4.300 4.300 0 0 1-.5 8.500z',undo:'M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4',next:'M9 5l7 7-7 7',info:'M12 11v6M12 7v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',time:'M12 7.500V12l3 2M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z',list:'M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5',stack:'M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4',aim:'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 2v5M12 17v5M2 12h5M17 12h5',check:'M5 12.500l4.500 4.500L19 7.500',dumb:'M3 9v6M6.500 6.500v11M17.500 6.500v11M21 9v6M6.500 12h11',man:'M12 6.700a2.100 2.100 0 1 0 0-4.200 2.100 2.100 0 0 0 0 4.200zM4.500 9.500c5 1.600 10 1.600 15 0M12 10.600v4.200M12 14.800l-3.400 6M12 14.800l3.400 6',book:'M6 3.500h12.500v17H6A1.500 1.500 0 0 1 4.500 19V5A1.500 1.500 0 0 1 6 3.500zM8.500 3.500v17M12 8.500h3.500M12 12.500h3.500',star:'M12 3l2.600 5.700 6.200.7-4.600 4.200 1.300 6.100L12 16.600 6.500 19.700l1.300-6.100L3.200 9.400l6.200-.7z',load:'M12 3a9 9 0 1 0 9 9',warn:'M12 4l9 16H3zM12 10v4M12 17v.5',search:'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.500 15.500L20 20',pause:'M9 6v12M15 6v12',play:'M8 5.500v13l10.500-6.500z',minus:'M5 12h14',plus:'M5 12h14M12 5v14'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
 /* Un seul biseau : coins haut droit et bas gauche coupés, les deux mêmes angles surlignés */
 const fro=new ResizeObserver(l=>l.forEach(x=>cadre(x.target))),vus=new WeakSet();
@@ -1173,6 +1184,47 @@ function editor(box,x,key,wrote){let free=info(x,key).free!=null;
   F.forEach((f,i)=>{f.oninput=()=>{f.value=f.value.replace('k'in f.dataset?/[^\d.,]/g:/\D/g,'');save()};f.onfocus=()=>f.select();f.enterKeyHint=i<F.length-1?'next':'done';f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();F[i+1]?F[i+1].focus():f.blur()}}});
   box.querySelector('.lnk').onclick=()=>{free=true;draw();box.querySelector('input').focus()}};
  draw()}
+
+/* ============================================================
+   Courbes de progression (onglet Carnet). Rien n'est enregistré ici : tout est relu dans cm_log.
+   Un point par semaine : la meilleure série. Avec des kilos, sa hauteur combine charge et reps
+   (formule d'Epley : charge × (1 + reps / 30)) ; au poids du corps ou à l'élastique, ce sont les reps.
+   ============================================================ */
+const DELOAD=W.length-1;
+const kgLoad=l=>{const n=numLoad(l);return n&&!/PDC|poids du corps/i.test(n.pre)?n.v:null};
+/* r = une ligne de carRows : l contient [semaine, note] */
+function serie(r){const all=[];r.l.forEach(([n,v])=>{const w=W.findIndex(x=>x.n===n);parseSets(v).sets.filter(s=>s.r>0).forEach(s=>all.push({w,l:s.l,r:s.r,kg:kgLoad(s.l)}))});
+ const kg=all.length>0&&all.every(p=>p.kg!=null),val=p=>kg?p.kg*(1+p.r/30):p.r,by=new Map();
+ all.forEach(p=>{p.y=val(p);const b=by.get(p.w);if(!b||p.y>b.y)by.set(p.w,p)});
+ return {kg,val,pts:[...by.values()].sort((a,b)=>a.w-b.w)}}
+/* Prochain objectif, à la charge prévue : le plus petit nombre de reps de la fourchette qui dépasse la meilleure
+   série précédente (une rep de plus à charge égale). Absent si la fourchette ne le permet pas. */
+function cible(r,s,D){const z=D.pts[D.pts.length-1];if(!z)return null;
+ for(let w=z.w+1;w<DELOAD;w++){if(dt(w,sOff(w,s))<today)continue;const x=exsOf(w,s,false).find(x=>x.e===r.x.e);if(!x)continue;
+  const [a,b=a]=x.r.split(' /')[0].split('-').map(Number),t={w,l:planLoad(x)};t.kg=kgLoad(t.l);if(!b||D.kg!==(t.kg!=null)||!D.kg&&t.l!==z.l)return null;
+  for(t.r=a;t.r<=b;t.r++){t.y=D.val(t);if(t.y>z.y+1e-9)return t}return null}
+ return null}
+/* Bilan entre le premier et le dernier point comparables, hors semaine allégée. Une rep de moins reste « stable ». */
+function bilan(D){const P=D.pts.filter(p=>p.w!==DELOAD),b=P[P.length-1],a=P.find(p=>D.kg||p.l===b.l);if(!b||a===b)return null;
+ const q=b.y/a.y-1,d=b.r-a.r,rp=n=>`${n} rep${n>1?'s':''}`,s=q>.015?'up':q<-.04?'down':'flat';
+ const dk=D.kg?Math.round((b.kg-a.kg)*10)/10:0,sg=n=>(n>0?'+':'−')+String(Math.abs(n)).replace('.',',');
+ const t=dk?`${sg(dk)} kg${d?` et ${sg(d)} rep${Math.abs(d)>1?'s':''}`:', mêmes reps'}`:d?`${d>0?'+':'−'}${rp(Math.abs(d))}, même charge`:'Même charge, mêmes reps';
+ return {s,t:`${t} depuis ${W[a.w].n}`,b:s==='flat'?'Stable':D.kg?`${sg(Math.round(q*100))} %`:`${sg(d)} rep${Math.abs(d)>1?'s':''}`}}
+function courbe(D,T){const n=W.length,X=w=>(w+.5)/n*500,all=T?[...D.pts,T]:D.pts,ys=all.map(p=>p.y),lo0=Math.min(...ys),hi0=Math.max(...ys);
+ /* Échelle : au moins 20 % d'amplitude, pour qu'une rep de plus ne ressemble pas à un exploit */
+ const pad=Math.max(0,(hi0*.2-(hi0-lo0))/2),lo=lo0-pad,hi=hi0+pad,Y=y=>84-(y-lo)/(hi-lo||1)*66,at=p=>`${X(p.w)} ${Y(p.y).toFixed(1)}`;
+ /* Un autre élastique ou un lest : les reps ne se comparent plus, la ligne s'interrompt */
+ const G=[];D.pts.forEach(p=>{const g=G[G.length-1];g&&(D.kg||g[0].l===p.l)?g.push(p):G.push([p])});
+ const z=D.pts[D.pts.length-1],col=w=>{const p=D.pts.find(p=>p.w===w),t=!p&&T&&T.w===w?T:null,c=p||t;
+  return `<li class="${p?p===z?'on':'':t?'ob':'no'}"><b>${W[w].n}</b>${c?`<span>${esc(c.kg!=null?c.l.replace(/ kg$/,'\u00a0kg'):c.l==='PDC'?'corps':c.l.replace(/^élastique\s*/i,''))}</span><em>${c.r} reps</em>${t?'<small>objectif</small>':''}`:`<span class="sr">rien de noté</span><i aria-hidden="true">–</i>`}${w===DELOAD?'<small>allégée</small>':''}</li>`};
+ return `<div class="cbg"><svg viewBox="0 0 500 100" preserveAspectRatio="none" aria-hidden="true">${W.map((_,w)=>`<path class="gr" d="M${X(w)} 6V100"/>`).join('')}${G.filter(g=>g.length>1).map(g=>`<path class="ar" d="M${g.map(at).join('L')}V100H${X(g[0].w)}Z"/><path class="li" d="M${g.map(at).join('L')}"/>`).join('')}${T?`<path class="fu" d="M${at(z)}L${at(T)}"/>`:''}</svg>${all.map(p=>`<i class="${p===T?'ob':p===z?'on':''}" style="left:${X(p.w)/5}%;top:${Y(p.y).toFixed(1)}%"></i>`).join('')}</div><ol class="cbx">${W.map((_,w)=>col(w)).join('')}</ol>`}
+function courbesHtml(s,rows){const R=rows.map(r=>({r,D:serie(r)})),ok=R.filter(o=>o.D.pts.length).sort((a,b)=>(b.r.x.ref?1:0)-(a.r.x.ref?1:0)),no=R.filter(o=>!o.D.pts.length);
+ if(!ok.length)return `<div class="empty">${ic('up')}<b>Pas encore de courbe</b><p>Valide tes séries pendant la séance : le premier point apparaîtra ici.</p></div>`;
+ ok.forEach(o=>o.B=bilan(o.D));const n=k=>ok.filter(o=>o.B&&o.B.s===k).length,sum=[[n('up'),'en hausse'],[n('flat'),'stable'],[n('down'),'en baisse']].filter(x=>x[0]);
+ return `${sum.length?`<p class="cbs">${sum.map(([k,t])=>`<b>${k}</b> ${t}${t==='stable'&&k>1?'s':''}`).join(', ')}</p>`:''}
+ <p class="cbi">Ta meilleure série de chaque semaine. La courbe monte quand tu prends plus lourd ou que tu fais plus de reps.</p>
+ ${ok.map(({r,D,B})=>`<section class="cb"><header><div><h2>${esc(r.n)}</h2><p>${r.x.ref?'<span class="rf">Référence</span>':''}${r.x.fin&&r.x.par?`Remplacé par ${esc(lc(byId[r.x.par].n))}`:B?B.t:D.pts.length>1?'Nouveau départ avec cette charge':'Premier point, la suite à la prochaine séance'}</p></div>${B?`<b class="bd ${B.s}">${ic(B.s==='down'?'low':B.s)}${B.b}</b>`:''}</header>${courbe(D,cible(r,s,D))}</section>`).join('')}
+ ${no.length?`<p class="cbn">Pas encore de reps notées : ${no.map(o=>esc(lc(o.r.n))).join(', ')}.</p>`:''}`}
 
 /* ============================================================
    Atalante : écrans et logique. Les données de séance sont dans programme.js.
@@ -1398,7 +1450,7 @@ function renderFiche(id){const e=byId[id],el=$('fiche');
  if(libS)libS.end();libS=liveAvatar(el.querySelector('.stage'),id);$('fx').onclick=closeTop;frames(el)}
 
 /* ---------- Carnet ---------- */
-let carS=null;
+let carS=null,carV='notes';
 function carRows(s){const log=store.get('log',{}),H=hidOf(s);
  const rows=s.ex.filter(x=>!H.includes(x.e)).map(x=>({x,n:byId[x.e].n,l:W.map((w,i)=>{const v=((log[baseKey(i,s)]||{})[x.e]||'').trim();return v&&!/:$/.test(v)?[w.n,v]:null}).filter(Boolean)}));
  W.forEach((w,i)=>{const A=adj(i,s);if(A.sub&&!A.alt)A.ex.filter(x=>!rows.some(r=>r.x.e===x.e)).forEach(x=>{const v=((log[baseKey(i,s)]||{})[x.e]||'').trim();if(v&&!/:$/.test(v))rows.push({x,n:exName(A,x),l:[[w.n,v]]})})});
@@ -1409,11 +1461,13 @@ function carRows(s){const log=store.get('log',{}),H=hidOf(s);
 function renderCar(){if(carS===null)carS=si;const s=S[carS],D=carRows(s),el=$('car'),y=topOf('car');
  const line=([w,v])=>{const p=v.split(/\s*;\s*/).map(q=>q.match(/^([^:]*):(.*)$/));return p.every(Boolean)?p.map((q,i)=>`<div class="ln"><span>${i?'':w}</span><b class="${/^\D/.test(q[1])?'t':''}">${esc(loadTxt(q[1].trim()))}</b><i>${esc(q[2].trim())}</i></div>`).join(''):`<div class="ln f"><span>${w}</span><i>${esc(v)}</i></div>`};
  el.innerHTML=`<div class="scr"><div class="scroll"><div class="pg0"><header><div class="logo">${LOGO}Atalante</div></header><h1>Carnet</h1><div class="days one" role="group" aria-label="Séance">${S.map((x,i)=>`<button data-cs="${i}" aria-pressed="${i===carS}"><b>${x.sh}</b></button>`).join('')}</div>
- <div class="crs">${D.rows.map(r=>`<div class="cr"><span class="th">${th(r.x.e,s.id)}</span><div><h2>${esc(r.n)}</h2>${r.l.length?r.l.map(line).join(''):`<p class="mute">Rien de noté. Prévu : ${esc(loadTxt(r.x.w.split(',')[0]))}</p>`}</div></div>`).join('')}</div>
+ <div class="chips l vw" role="group" aria-label="Affichage">${[['notes','Séries','list'],['courbes','Courbes','up']].map(([k,t,i])=>`<button class="chip" data-c="8" data-cv="${k}" aria-pressed="${k===carV}">${ic(i)}${t}</button>`).join('')}</div>
+ ${carV==='courbes'?`<div class="cbl">${courbesHtml(s,D.rows)}</div></div></div></div>`:`<div class="crs">${D.rows.map(r=>`<div class="cr"><span class="th">${th(r.x.e,s.id)}</span><div><h2>${esc(r.n)}</h2>${r.l.length?r.l.map(line).join(''):`<p class="mute">Rien de noté. Prévu : ${esc(loadTxt(r.x.w.split(',')[0]))}</p>`}</div></div>`).join('')}</div>
  ${D.fb.length?`<h2 class="t2">Ressenti</h2>${D.fb.map(x=>`<div class="ln f"><span>${x[0]}</span><i>${esc(x[1])}</i></div>`).join('')}`:''}
- <div class="cop">${go('Copier tout le carnet',{id:'ccopy',c:'alt',i:'copy'})}</div><p class="st1" id="ccpd" role="status"></p><textarea class="fr1" id="ccbox" rows="6" readonly hidden aria-label="Carnet en texte"></textarea><div class="panel up" data-c="14" id="sync"></div></div></div></div>`;
+ <div class="cop">${go('Copier tout le carnet',{id:'ccopy',c:'alt',i:'copy'})}</div><p class="st1" id="ccpd" role="status"></p><textarea class="fr1" id="ccbox" rows="6" readonly hidden aria-label="Carnet en texte"></textarea><div class="panel up" data-c="14" id="sync"></div></div></div></div>`}`;
  $$('[data-cs]',el).forEach(b=>b.onclick=()=>{carS=+b.dataset.cs;renderCar()});
- $('ccopy').onclick=async()=>{const txt=['Carnet de charges, bloc 1'].concat(S.map(s=>{const d=carRows(s);return `\n${s.ti}\n`+d.rows.map(r=>`- ${r.n} (prévu ${r.x.w}) : ${r.l.length?r.l.map(x=>x.join(' ')).join(' | '):'pas noté'}`).join('\n')+(d.fb.length?`\nRessenti : ${d.fb.map(x=>x.join(' ')).join(' | ')}`:'')})).join('\n');
+ $$('[data-cv]',el).forEach(b=>b.onclick=()=>{carV=b.dataset.cv;renderCar();$('car').querySelector(`[data-cv="${carV}"]`).focus({focusVisible:false})});
+ if($('ccopy'))$('ccopy').onclick=async()=>{const txt=['Carnet de charges, bloc 1'].concat(S.map(s=>{const d=carRows(s);return `\n${s.ti}\n`+d.rows.map(r=>`- ${r.n} (prévu ${r.x.w}) : ${r.l.length?r.l.map(x=>x.join(' ')).join(' | '):'pas noté'}`).join('\n')+(d.fb.length?`\nRessenti : ${d.fb.map(x=>x.join(' ')).join(' | ')}`:'')})).join('\n');
   try{await navigator.clipboard.writeText(txt);$('ccpd').textContent='Carnet copié.'}catch(e){const t=$('ccbox');t.hidden=false;t.value=txt;t.select();$('ccpd').textContent='Sélectionne le texte ci-dessous et copie-le.';t.scrollIntoView({block:'center'})}};
  watch(el);showSync();frames(el);el.querySelector('.scroll').scrollTop=y}
 

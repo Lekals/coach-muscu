@@ -13,7 +13,9 @@ Le carnet est enregistré sur le téléphone (localStorage) et sauvegardé en li
 |---|---|
 | `src/programme.js` | Exercices, séances, charges prévues (`w`), semaines, reports (`ADJ`). Le seul fichier à toucher pour ajuster le programme. |
 | `src/poses.js` | Mouvement de l'athlète pour chaque exercice, matériel, muscles allumés, angle de vue |
-| `src/athlete.js` | Moteur 3D : corps, squelette, rendu WebGL |
+| `src/perso.js` | L'athlète : couleurs, épaisseurs de trait, visage, cheveux |
+| `src/corps.js` | Données du corps (générées, silhouette MakeHuman CC0) |
+| `src/athlete.js` | Moteur 3D : squelette, matériel, rendu encré WebGL2 |
 | `src/app.js` | Écrans, saisie, envoi au coach, sauvegarde |
 | `src/style.css`, `src/page.html` | Styles et structure |
 

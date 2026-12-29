@@ -60,7 +60,7 @@ function parseLog(v,x){v=(v||'').trim();if(!v)return {load:preW(x.w),reps:[]};
 function lastLog(id){const log=store.get('log',{});for(let w=wk-1;w>=0;w--)for(const s of S)for(const k of [baseKey(w,s),altKey(w,s)]){const v=((log[k]||{})[id]||'').trim();if(v&&!/:$/.test(v))return [W[w].n,v]}return null}
 
 /* ---------- Scènes 3D ---------- */
-const TINT={ven:'#a9d3f2',dim:'#a5dcbf',lun:'#cbc4f3'},GT={Pecs:'ven',Dos:'ven','Épaules':'lun',Bras:'lun',Jambes:'dim','Mollets et proprioception':'dim','Hanches et gainage':'dim','Mobilité':'lun'};
+const GT={Pecs:'ven',Dos:'ven','Épaules':'lun',Bras:'lun',Jambes:'dim','Mollets et proprioception':'dim','Hanches et gainage':'dim','Mobilité':'lun'};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const live=new Set();
 let Q=2.5,slow=0; // finesse du rendu, réduite d'elle-même si le téléphone peine
@@ -189,9 +189,11 @@ async function pullSync(merge){try{const r=await fetch(`${FSB}carnets/${syncCode
  else if(lts>rts)await pushSync();else{syncState='ok';showSync();return}
  if(location.hash!=='#seance')route()}catch(e){syncState='off';showSync()}}
 function showSync(){const el=$('sync');if(!el)return;const c=syncCode();
- el.innerHTML=`<div class="hd"><h3>Sauvegarde en ligne</h3><b style="color:${syncState==='ok'?'var(--ok)':'var(--mute)'}">${syncState==='ok'?'Activée':syncState==='off'?'Hors ligne':'Connexion…'}</b></div>
- <p class="mute" style="margin-top:6px">Garde ce code pour retrouver ton carnet sur un autre appareil.</p><code>${c.replace(/(.{4})/g,'$1 ').trim()}</code>
- <details><summary>J'ai déjà un code</summary><div class="join"><input id="lnk" placeholder="VC…" aria-label="Code de sauvegarde" autocapitalize="none" autocomplete="off"><button class="go" id="lnkb">Relier</button></div><p class="st" id="lnks" role="status"></p></details>`;
+ const [t,n,k]=syncState==='ok'?['Activée','check','ok']:syncState==='off'?['Hors ligne','warn','ko']:['Connexion…','load','wait'];
+ const open=el.querySelector('details')?.open,val=$('lnk')?.value||'';
+ el.innerHTML=`<div class="hd"><h2>${ic('cloud')}Sauvegarde en ligne</h2><b class="${k}">${ic(n)}${t}</b></div>
+ <p>Garde ce code pour retrouver ton carnet sur un autre appareil.</p><code>${c.replace(/(.{4})/g,'$1 ').trim()}</code>
+ <details class="fold"${open?' open':''}><summary>J'ai déjà un code${ic('down')}</summary><label class="fld"><span>Code de sauvegarde</span><input id="lnk" placeholder="VC…" autocapitalize="none" autocomplete="off" value="${esc(val)}"></label>${go('Relier',{id:'lnkb',c:'alt'})}<p class="st1" id="lnks" role="status"></p></details>`;frames(el.parentNode);
  $('lnkb').onclick=()=>{const v=$('lnk').value.replace(/\s/g,'');if(/^VC[a-z0-9]{15,}$/.test(v)){localStorage.setItem('cm_code',v);syncState='';pullSync(true)}else $('lnks').textContent='Ce code n\'est pas complet. Il commence par VC et compte 17 caractères.'}}
 
 /* ---------- Bibliothèque ---------- */
@@ -228,16 +230,16 @@ function carRows(s){const log=store.get('log',{}),H=hidOf(s);
  if(s.alt)s.alt.ex.forEach(x=>W.forEach((w,i)=>{const v=((log[altKey(i,s)]||{})[x.e]||'').trim();if(!v||/:$/.test(v))return;
   let r=rows.find(r=>r.x.e===x.e);if(!r)rows.push(r={x,n:byId[x.e].n,l:[]});r.l.push([w.n,v])}));
  return {rows,fb:W.flatMap((w,i)=>[baseKey(i,s),altKey(i,s)].map(k=>{const v=((log[k]||{})._fb||'').trim();return v?[w.n,v]:null})).filter(Boolean)}}
-function renderCar(){if(carS===null)carS=si;const s=S[carS],D=carRows(s),el=$('car');el.className='view page t-'+s.id;
- const line=([w,v])=>{const p=v.match(/^([^:]*):(.*)$/);return p?`<div class="ln"><span>${w}</span><b>${esc(p[1].trim())}</b><i>${esc(p[2].trim())}</i></div>`:`<div class="ln f"><span>${w}</span><i>${esc(v)}</i></div>`};
- el.innerHTML=`<div class="pad"><div class="logo">Atalante</div><h1>Carnet</h1><div class="seg g" role="group" aria-label="Séance">${S.map((x,i)=>`<button data-cs="${i}" aria-pressed="${i===carS}">${x.sh}</button>`).join('')}</div>
- <div style="margin-top:18px">${D.rows.map(r=>`<div class="cr"><span class="th">${th(r.x.e,s.id)}</span><div><h3>${esc(r.n)}</h3>${r.l.length?r.l.map(line).join(''):`<p class="mute">Rien de noté. Prévu : ${esc(r.x.w.split(',')[0])}</p>`}</div></div>`).join('')}</div>
- ${D.fb.length?`<h2 style="margin:26px 0 8px">Ressenti</h2>${D.fb.map(x=>`<p style="margin-top:6px"><b>${x[0]}</b> ${esc(x[1])}</p>`).join('')}`:''}
- <button class="ghost" id="ccopy" style="margin-top:22px;width:100%">Copier tout le carnet</button><p class="st" id="ccpd" role="status"></p><textarea id="ccbox" readonly hidden aria-label="Carnet en texte"></textarea></div><div class="sync" id="sync"></div>`;
+function renderCar(){if(carS===null)carS=si;const s=S[carS],D=carRows(s),el=$('car'),y=topOf('car');
+ const line=([w,v])=>{const p=v.split(/\s*;\s*/).map(q=>q.match(/^([^:]*):(.*)$/));return p.every(Boolean)?p.map((q,i)=>`<div class="ln"><span>${i?'':w}</span><b class="${/^\D/.test(q[1])?'t':''}">${esc(loadTxt(q[1].trim()))}</b><i>${esc(q[2].trim())}</i></div>`).join(''):`<div class="ln f"><span>${w}</span><i>${esc(v)}</i></div>`};
+ el.innerHTML=`<div class="scr"><div class="scroll"><div class="pg0"><header><div class="logo">${LOGO}Atalante</div></header><h1>Carnet</h1><div class="days one" role="group" aria-label="Séance">${S.map((x,i)=>`<button data-cs="${i}" aria-pressed="${i===carS}"><b>${x.sh}</b></button>`).join('')}</div>
+ <div class="crs">${D.rows.map(r=>`<div class="cr"><span class="th">${th(r.x.e,s.id)}</span><div><h2>${esc(r.n)}</h2>${r.l.length?r.l.map(line).join(''):`<p class="mute">Rien de noté. Prévu : ${esc(loadTxt(r.x.w.split(',')[0]))}</p>`}</div></div>`).join('')}</div>
+ ${D.fb.length?`<h2 class="t2">Ressenti</h2>${D.fb.map(x=>`<div class="ln f"><span>${x[0]}</span><i>${esc(x[1])}</i></div>`).join('')}`:''}
+ <div class="cop">${go('Copier tout le carnet',{id:'ccopy',c:'alt',i:'copy'})}</div><p class="st1" id="ccpd" role="status"></p><textarea class="fr1" id="ccbox" rows="6" readonly hidden aria-label="Carnet en texte"></textarea><div class="panel up" data-c="14" id="sync"></div></div></div></div>`;
  $$('[data-cs]',el).forEach(b=>b.onclick=()=>{carS=+b.dataset.cs;renderCar()});
  $('ccopy').onclick=async()=>{const txt=['Carnet de charges, bloc 1'].concat(S.map(s=>{const d=carRows(s);return `\n${s.ti}\n`+d.rows.map(r=>`- ${r.n} (prévu ${r.x.w}) : ${r.l.length?r.l.map(x=>x.join(' ')).join(' | '):'pas noté'}`).join('\n')+(d.fb.length?`\nRessenti : ${d.fb.map(x=>x.join(' ')).join(' | ')}`:'')})).join('\n');
-  try{await navigator.clipboard.writeText(txt);$('ccpd').textContent='Carnet copié.'}catch(e){const t=$('ccbox');t.hidden=false;t.value=txt;t.select();$('ccpd').textContent='Sélectionne le texte ci-dessous et copie-le.'}};
- watch(el);showSync()}
+  try{await navigator.clipboard.writeText(txt);$('ccpd').textContent='Carnet copié.'}catch(e){const t=$('ccbox');t.hidden=false;t.value=txt;t.select();$('ccpd').textContent='Sélectionne le texte ci-dessous et copie-le.';t.scrollIntoView({block:'center'})}};
+ watch(el);showSync();frames(el);el.querySelector('.scroll').scrollTop=y}
 
 /* ---------- Navigation : chaque écran a son adresse, le bouton retour d'Android referme la séance ---------- */
 let cur='',inApp=false;
@@ -254,10 +256,8 @@ function route(){const h=location.hash.slice(1),ex=/^ex-/.test(h)&&byId[h.slice(
  if(homeS)homeS.on=v==='home'&&!over;
  if(play)renderPlay();if(ex)renderFiche(ex);
  const f=play?$('px'):ex?$('fx'):null;if(f)f.focus({focusVisible:false});
- document.querySelector('meta[name=theme-color]')?.setAttribute('content',play||ex||v!=='car'?'#0a1233':'#ffffff');
  scrollTo(0,same&&was===cur?y:0);{const e=$(v).querySelector('.scroll');if(e)e.scrollTop=same&&was===cur?y2:0;frames($(v))}}
 addEventListener('hashchange',()=>{inApp=true;route()});
 addEventListener('keydown',e=>{if($('play').hidden||/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key==='Escape'&&!$('fiche').hidden)closeTop();return}if($('play').querySelector('dialog[open]'))return;if(e.key==='ArrowRight')goTo(pi+1);if(e.key==='ArrowLeft')goTo(pi-1);if(e.key==='Escape')closeTop()});
-addEventListener('resize',()=>['home','lib','car','play','fiche'].forEach(k=>$(k).hidden||frames($(k))));
 ATH.onLost(()=>{TH.clear();setTimeout(()=>{live.forEach(s=>s.dirty=true)},300)});
 route();requestAnimationFrame(loop);pullSync(false);

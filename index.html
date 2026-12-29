@@ -391,6 +391,9 @@ dialog.win{position:fixed;inset:auto 0 0;margin:0 auto;width:calc(100% - 24px);m
 .chips.l{justify-content:flex-start;margin:0;padding-bottom:16px}.cnt{padding-top:14px;color:var(--mu)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 12px;padding:10px 20px 32px}.grid .empty{grid-column:1/-1;max-width:420px;margin-inline:auto}
 .card{text-align:start;display:flex;flex-direction:column}.card .th{aspect-ratio:1;transition:border-color var(--d1)}.card:active .th{border-color:var(--cy)}.card b{margin-top:9px;font-size:17.5px;line-height:1.2}.card small{margin-top:3px;font-size:15px;line-height:1.3;color:var(--mu)}
+
+/* ---------- Fiche d'exercice ---------- */
+.fic .orb{--o:clamp(210px,46cqh,100cqw - 16px)}.ficheb{padding:26px 22px calc(28px + env(safe-area-inset-bottom))}.ficheb h1{font:700 clamp(29px,8cqw,36px)/1.06 var(--t);text-wrap:balance}.ficheb .mus{color:var(--cy);font-size:18px;margin-top:8px}.ficheb .why{font-size:18px;margin-top:10px}.ficheb h2{font:600 22px/1.2 var(--t);margin:24px 0 8px}.ficheb ul{padding-left:20px}.ficheb li{margin-bottom:6px}.ficheb li,.ficheb h2~p{font-size:18px}
 }
 </style>
 </head>
@@ -404,7 +407,7 @@ dialog.win{position:fixed;inset:auto 0 0;margin:0 auto;width:calc(100% - 24px);m
  <a href="#carnet" id="t-car"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h11.5a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1.5 1.5 0 0 1-1.500-1.500V5A1.500 1.500 0 0 1 6 3.500zM8.500 3.500v17M12 8.500h3.500M12 12.500h3.500"/></svg>Carnet</a>
 </div></nav>
 <div id="play" class="vc sky play" role="dialog" aria-modal="true" aria-label="Séance en cours" hidden></div>
-<div id="fiche" class="play" role="dialog" aria-modal="true" aria-label="Fiche exercice" hidden></div>
+<div id="fiche" class="vc sky play" role="dialog" aria-modal="true" aria-label="Fiche exercice" hidden></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="vcg"><stop stop-color="#5f9dff"/><stop offset=".5" stop-color="#22e1ff"/><stop offset="1" stop-color="#8fb0ff"/></linearGradient><linearGradient id="lv" x2="1" y2="1"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#2f6bff"/></linearGradient></svg>
 <script>
 {
@@ -1265,18 +1268,18 @@ function renderPlay(){const s=S[si],L=exsOf(),key=keyOf(),el=$('play');plays=L;p
  $$('[data-p]',el).forEach(b=>b.onclick=()=>goTo(+b.dataset.p));$$('[data-go]',el).forEach(b=>b.onclick=()=>goTo(pi+ +b.dataset.go));
  let x0=null,y0=0;const z=$('exo');z.addEventListener('pointerdown',e=>{x0=e.target.closest('.ttl,.nums')&&!e.target.closest('button')?e.clientX:null;y0=e.clientY});
  z.addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>48&&Math.abs(d)>1.5*Math.abs(e.clientY-y0))goTo(pi+(d<0?1:-1))});
- $('exo').querySelector('.tempo').onclick=()=>{if(!playS)return;playS.paused=!playS.paused;tempoIcon()};
  bindEnd(s,key);if(playS)playS.end();playS=null;sync()}
 function goTo(i){i=Math.max(0,Math.min(i,plays.length));if(i===pi)return;pi=i;sync()}
-function tempoIcon(){const b=$('exo').querySelector('.tempo'),p=playS.paused;b.setAttribute('aria-label',p?"Relancer l'animation":"Mettre l'animation en pause");b.firstChild.innerHTML=ic(p?'play':'pause')+'<span></span>';playS.last=''}
 /* Avatar cadré dans son anneau, même quand la scène est plus large que lui */
 function avatar(box,id,o={}){return new Stage(box,id,{max:3,rw:1.4,rim:'#9feaff',...o,pad:{x:.5-.45*Math.min(1,box.parentNode.offsetWidth/(box.offsetWidth||1)),t:.1,b:o.labels===false?.06:.17,min:300,...o.pad}})}
-/* Avatar de l'exercice affiché, avec son guide de tempo */
-function mountStage(id){const box=$(id==='win'?'fini':'exo').querySelector('.stage'),was=playS?.paused;if(playS)playS.end();
- if(!ATH.init()){playS={id,end(){}};const t=$('exo').querySelector('.tempo');t.disabled=true;t.textContent='Animation indisponible sur cet appareil';return}
- playS=avatar(box,id,id==='win'?{pad:{t:.05,b:.08}}:{});if(was!=null)playS.paused=was;if(id==='win')return;
- const t=box.querySelector('.tempo'),L=PH[id]||PH._,g=byId[id].tp.map((v,i)=>[v,L[i],i]).filter(a=>a[1]&&a[0]>=.5);t.lastChild.innerHTML=g.map(a=>`<i style="flex:${a[0]}"></i>`).join('');tempoIcon();const S0=playS;
- S0.tick=p=>{const c=g.find(a=>a[2]===p.i);if(c){const s=c[1]===L[(p.i+1)%4]?c[1]:`${c[1]} ${String(c[0]).replace('.',',')} s`;if(s!==S0.last){S0.last=s;t.firstChild.lastChild.textContent=s}}[...t.lastChild.children].forEach((e,j)=>e.style.setProperty('--k',g[j][2]<p.i?1:g[j][2]===p.i?p.k:0))}}
+/* Avatar avec son guide de tempo : un appui sur le guide met en pause ou relance. null sans WebGL. */
+function liveAvatar(box,id,paused){const t=box.querySelector('.tempo');if(!ATH.init()){t.disabled=true;t.textContent='Animation indisponible sur cet appareil';return null}
+ const s=avatar(box,id),L=PH[id]||PH._,g=byId[id].tp.map((v,i)=>[v,L[i],i]).filter(a=>a[1]&&a[0]>=.5),[b,bars]=t.children;let last='';if(paused!=null)s.paused=paused;
+ const icon=()=>{t.setAttribute('aria-label',s.paused?"Relancer l'animation":"Mettre l'animation en pause");b.innerHTML=ic(s.paused?'play':'pause')+'<span></span>';last='';s.dirty=true};
+ bars.innerHTML=g.map(a=>`<i style="flex:${a[0]}"></i>`).join('');t.onclick=()=>{s.paused=!s.paused;icon()};icon();
+ s.tick=p=>{const c=g.find(a=>a[2]===p.i);if(c){const x=c[1]===L[(p.i+1)%4]?c[1]:`${c[1]} ${String(c[0]).replace('.',',')} s`;if(x!==last){last=x;b.lastChild.textContent=x}}[...bars.children].forEach((e,j)=>e.style.setProperty('--k',g[j][2]<p.i?1:g[j][2]===p.i?p.k:0))};return s}
+function mountStage(id){const win=id==='win',box=$(win?'fini':'exo').querySelector('.stage'),was=playS?.paused;if(playS)playS.end();
+ playS=(win?ATH.init()&&avatar(box,id,{pad:{t:.05,b:.08}}):liveAvatar(box,id,was))||{id,end(){}};if(win&&was!=null)playS.paused=was}
 function setStage(id){if(playS?.id===id)return;const el=$('exo').querySelector('.stage');clearTimeout(swT);if(!playS||id==='win'||playS.id==='win'){el.classList.remove('sw');mountStage(id);return}
  el.classList.add('sw');swT=setTimeout(()=>{if(!el.isConnected)return;const x=plays[pi];mountStage(x?x.e:'win');requestAnimationFrame(()=>el.classList.remove('sw'))},90)}
 const rirTxt=x=>rirOf(x).split(' (')[0];
@@ -1436,21 +1439,6 @@ const live=new Set();
 let Q=2.5,slow=0; // finesse du rendu, réduite d'elle-même si le téléphone peine
 /* Exercices où l'effort vient en premier : on souffle en tirant ou en poussant, puis on inspire au retour */
 const EFFORT=new Set('ru rp rpa tv re dm el fp ob ci cu cm st tr trl trs trp pal'.split(' '));
-class Scene{
- constructor(cv,o){Object.assign(this,{cv,ctx:cv.getContext('2d'),yaw:0,t:0,in:0,paused:reduce.matches,on:true},o);live.add(this);this.size();this.ro=new ResizeObserver(()=>this.size());this.ro.observe(cv)}
- size(){const r=this.cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,Q),w=Math.round(r.width*d),h=Math.round(r.height*d);if(w&&h&&(w!==this.cv.width||h!==this.cv.height)){this.cv.width=w;this.cv.height=h;this.dirty=true}}
- set(id,tint){if(id!==this.id){this.id=id;this.t=0;this.in=reduce.matches?1:0;this.yaw=0}this.dirty=true}
- step(ms,dt){if(!this.on||!this.id||!this.cv.isConnected||!this.cv.width||this.cv.closest('[hidden]'))return;
-  if(this.paused&&!this.dirty&&this.in>=1)return;
-  if(!this.paused)this.t+=dt;this.in=Math.min(1,this.in+dt/1100);this.dirty=false;
-  const e=byId[this.id],tp=e?e.tp:[.7,.1,.7,.1],p=reduce.matches&&this.paused?{i:1,k:1,u:.6}:ATH.phase(tp,this.t),k=1-Math.pow(1-this.in,3),P=POSES[this.id],b=ms%4300;
-  ATH.draw(this.ctx,this.id,p.u,{yaw:(P.yaw??35)+this.yaw-(1-k)*48,pitch:P.pitch,pad:this.pad,lid:!reduce.matches&&b<150?Math.sin(b/150*Math.PI):0,br:reduce.matches?0:ATH.souffle(tp,this.t,EFFORT.has(this.id)),lag:reduce.matches?null:ATH.lag(this.id,tp,this.t)});
-  this.tick&&this.tick(p,tp)}
- /* Tourner autour de l'athlète avec le doigt, toucher pour mettre en pause */
- drag(el){let x0=null,y0=0,m=0;el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;x0=e.clientX;y0=this.yaw;m=0;try{el.setPointerCapture(e.pointerId)}catch(_){}});
-  el.addEventListener('pointermove',e=>{if(x0===null)return;const d=e.clientX-x0;m=Math.max(m,Math.abs(d));this.yaw=y0-d*.55;this.dirty=true});
-  const up=()=>{x0=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
- end(){live.delete(this);this.ro.disconnect()}}
 let lastF=0;
 function loop(ms){requestAnimationFrame(loop);const d=ms-lastF;if(d<15)return;lastF=ms;if(Q>1.2&&live.size&&d<400){slow=d>34?slow+1:Math.max(0,slow-1);if(slow>45){slow=0;Q=Math.max(1.2,Q-.4);live.forEach(s=>s.size())}}live.forEach(s=>s.step(ms,Math.min(d,60)));thumbs()}
 /* Vignettes fixes, dessinées une à une quand elles deviennent visibles */
@@ -1462,10 +1450,6 @@ function thumbs(){const c=tq.shift();if(!c)return;if(!c.isConnected)return thumb
  if(ATH.draw(x,id,TU[id]??.5,{pad:{x:.03,t:.04,b:.05,min:w<260?200:260},halo:'#9feaff',haloW:1.1*d,ground:false})){const m=document.createElement('canvas');m.width=w;m.height=h;m.getContext('2d').drawImage(c,0,0);TH.set(k,m)}}
 const th=(id,t)=>`<canvas data-th="${id}" data-t="${t}" aria-hidden="true"></canvas>`;
 const watch=r=>$$('canvas[data-th]',r).forEach(c=>tio.observe(c));
-
-const CK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
-const IC={x:'<path d="M6 6l12 12M18 6L6 18"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',pause:'<path d="M9 6v12M15 6v12"/>',play:'<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>'};
-const ico=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 
 const LOGO='<svg viewBox="90 60 332 400" aria-hidden="true"><path d="M400 151.400A178 178 0 1 1 195.100 88.700" fill="none" stroke="#5673c4" stroke-width="26"/><path d="M108 356L176 262l36 30v64z" fill="url(#lv)"/><path d="M228 356V249.200L292 78v278z" fill="url(#vcg)"/><path d="M308 356V117.700L404 356z" fill="url(#lv)"/></svg>';
 /* Chaque écran défile dans sa propre zone ; un nouveau rendu garde la position */
@@ -1525,14 +1509,7 @@ const warmList=w=>w.replace(/\.$/,'').split(/, (?:puis )?(?![^(]*\))/).map(t=>`<
 const PH={_:['Descends','Pause','Monte',''],pull:['Tire','Tiens','Relâche',''],up:['Monte','Tiens','Redescends',''],hold:['Tiens','Tiens','Tiens','Tiens']};
 Object.assign(PH,{ru:PH.pull,rp:PH.pull,rpa:PH.pull,tv:PH.pull,re:PH.pull,fp:PH.pull,tr:['Tire','Tiens','Redescends',''],trl:['Tire','Tiens','Redescends',''],trs:['Tire','Tiens','Redescends',''],trp:['Tire','Tiens','Redescends',''],cu:PH.up,dm:['Pousse','','Redescends',''],el:PH.up,ob:PH.up,ci:PH.up,cm:PH.up,st:PH.up,ht:['Descends','','Monte','Serre'],pf:['Descends','','Monte','Serre'],
  pl:PH.hold,eq:PH.hold,plat:['Descends','','Monte','Tiens'],cop:['Descends','','Monte','Tiens'],se:['Va toucher loin','','Reviens',''],ev:['Tourne vers l\'extérieur','','Reviens',''],mw:['Écarte','','Ramène',''],dbg:['Allonge','','Reviens',''],bd:['Allonge','Tiens','Reviens',''],pal:['Pousse','Tiens','Ramène',''],sc:['Marche','Marche','Marche','Marche'],cv:['Creuse le dos','','Enroule',''],rt:['Ouvre','','Referme',''],mc:['Avance le genou','','Reviens',''],h90:['Bascule','','Bascule','']});
-function tempoUI(el){let last='',lid='';return function(p,tp){const L=PH[this.id]||PH._,seg=tp.map((t,i)=>[t,L[i],i]).filter(x=>x[1]&&x[0]>=.5);
- if(lid!==this.id){lid=this.id;last='';el.innerHTML=`<b></b><div>${seg.map(([t,,i])=>`<i data-i="${i}" style="flex:${t}"></i>`).join('')}</div>`}
- const c=seg.find(x=>x[2]===p.i),b=el.firstChild;if(c){const s=c[1]===L[(p.i+1)%4]?'':` ${String(Math.round(c[0]*10)/10).replace('.',',')} s`,t=c[1]+s;if(t!==last){last=t;b.textContent=t}}
- $$('i',el).forEach(i=>i.style.setProperty('--k',+i.dataset.i<p.i?1:+i.dataset.i===p.i?p.k.toFixed(3):0))}}
 function openPlay(i){pi=i;if(location.hash!=='#seance')location.hash='seance';else renderPlay()}
-function sceneHtml(id){return `<div class="scene" id="${id}"><canvas></canvas><button class="ico pp" aria-label="Mettre l'animation en pause">${ico(reduce.matches?'play':'pause')}</button><div class="tempo" aria-hidden="true"></div></div>`}
-function bindScene(el){const sc=new Scene(el.querySelector('canvas'),{pad:{x:.05,t:.05,b:.2,min:330}});sc.tick=tempoUI(el.querySelector('.tempo'));sc.drag(el);const b=el.querySelector('.pp');b.onclick=()=>{sc.paused=!sc.paused;b.innerHTML=ico(sc.paused?'play':'pause');b.setAttribute('aria-label',sc.paused?"Relancer l'animation":"Mettre l'animation en pause")};
- if(!ATH.init()){sc.on=false;el.querySelector('.tempo').innerHTML="<b>Animation indisponible sur cet appareil</b>"}return sc}
 /* renderPlay, goTo et sync : voir seance.js */
 
 /* ---------- Fin de séance et envoi au coach ---------- */
@@ -1609,9 +1586,11 @@ function libGrid(){const el0=$('lib');GR.forEach((g,i)=>$('g'+i).setAttribute('a
  $('grid').innerHTML=l.length?l.map(e=>`<button class="card" data-x="${e.id}"><span class="th">${th(e.id,GT[e.g])}</span><b>${e.n}</b><small>${e.m}</small></button>`).join(''):`<div class="empty">${ic('search')}<b>Aucun exercice avec ces filtres</b><p>Retire un filtre ou change de mot.</p>${go('Tout afficher',{id:'raz',c:'alt'})}</div>`;
  if($('raz'))$('raz').onclick=()=>{fg='Tous';fe.clear();fq=$('q').value='';libGrid()};frames(el0);
  $$('[data-x]',$('grid')).forEach(b=>b.onclick=()=>{location.hash='ex-'+b.dataset.x});watch($('grid'))}
-function renderFiche(id){const e=byId[id],el=$('fiche'),t=GT[e.g];el.className='play t-'+t;
- el.innerHTML=`<div class="bar"><button class="ico" id="fx" aria-label="Fermer la fiche">${ico('x')}</button></div>${sceneHtml('fscene')}<div class="sheet"><div class="ficheb"><h2>${e.n}</h2><p class="mute">${e.m}</p><p>${e.why}</p><h3>Bien le faire</h3><ul>${e.c.map(c=>`<li>${c}</li>`).join('')}</ul><h3>Si ça gêne</h3><p>${e.alt}</p><h3>Matériel</h3><p>${e.eq.join(', ')}</p></div></div>`;
- if(libS)libS.end();libS=bindScene($('fscene'));libS.set(id,t);$('fscene').querySelector('canvas').setAttribute('role','img');$('fscene').querySelector('canvas').setAttribute('aria-label','Démonstration : '+e.n);$('fx').onclick=closeTop}
+function renderFiche(id){const e=byId[id],el=$('fiche');
+ el.innerHTML=`<div class="scr ses fic"><header><button class="sq" id="fx" aria-label="Fermer la fiche">${ic('x')}</button></header>
+ <main class="exo"><div class="ow"><div class="orb">${ring(1,-1,0)}<div class="disc"></div><div class="stage"><button class="tempo"><b></b><div aria-hidden="true"></div></button></div></div></div>
+ <div class="ficheb"><h1>${e.n}</h1><p class="mus">${e.m}</p><p class="why">${e.why}</p><h2>Bien le faire</h2><ul>${e.c.map(c=>`<li>${c}</li>`).join('')}</ul><h2>Si ça gêne</h2><p>${e.alt}</p><h2>Matériel</h2><p>${e.eq.join(', ')}</p></div></main></div>`;
+ if(libS)libS.end();libS=liveAvatar(el.querySelector('.stage'),id);$('fx').onclick=closeTop;frames(el)}
 
 /* ---------- Carnet ---------- */
 let carS=null;
@@ -1648,7 +1627,7 @@ function route(){const h=location.hash.slice(1),ex=/^ex-/.test(h)&&byId[h.slice(
  if(homeS)homeS.on=v==='home'&&!over;
  if(play)renderPlay();if(ex)renderFiche(ex);
  const f=play?$('px'):ex?$('fx'):null;if(f)f.focus({focusVisible:false});
- document.querySelector('meta[name=theme-color]')?.setAttribute('content',play||v==='home'||v==='lib'&&!ex?'#0a1233':ex?TINT[GT[byId[ex].g]]:'#ffffff');
+ document.querySelector('meta[name=theme-color]')?.setAttribute('content',play||ex||v!=='car'?'#0a1233':'#ffffff');
  scrollTo(0,same&&was===cur?y:0);{const e=$(v).querySelector('.scroll');if(e)e.scrollTop=same&&was===cur?y2:0;frames($(v))}}
 addEventListener('hashchange',()=>{inApp=true;route()});
 addEventListener('keydown',e=>{if($('play').hidden||/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key==='Escape'&&!$('fiche').hidden)closeTop();return}if($('play').querySelector('dialog[open]'))return;if(e.key==='ArrowRight')goTo(pi+1);if(e.key==='ArrowLeft')goTo(pi-1);if(e.key==='Escape')closeTop()});

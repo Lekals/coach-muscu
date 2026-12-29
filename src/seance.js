@@ -49,18 +49,18 @@ function renderPlay(){const s=S[si],L=exsOf(),key=keyOf(),el=$('play');plays=L;p
  $$('[data-p]',el).forEach(b=>b.onclick=()=>goTo(+b.dataset.p));$$('[data-go]',el).forEach(b=>b.onclick=()=>goTo(pi+ +b.dataset.go));
  let x0=null,y0=0;const z=$('exo');z.addEventListener('pointerdown',e=>{x0=e.target.closest('.ttl,.nums')&&!e.target.closest('button')?e.clientX:null;y0=e.clientY});
  z.addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>48&&Math.abs(d)>1.5*Math.abs(e.clientY-y0))goTo(pi+(d<0?1:-1))});
- $('exo').querySelector('.tempo').onclick=()=>{if(!playS)return;playS.paused=!playS.paused;tempoIcon()};
  bindEnd(s,key);if(playS)playS.end();playS=null;sync()}
 function goTo(i){i=Math.max(0,Math.min(i,plays.length));if(i===pi)return;pi=i;sync()}
-function tempoIcon(){const b=$('exo').querySelector('.tempo'),p=playS.paused;b.setAttribute('aria-label',p?"Relancer l'animation":"Mettre l'animation en pause");b.firstChild.innerHTML=ic(p?'play':'pause')+'<span></span>';playS.last=''}
 /* Avatar cadré dans son anneau, même quand la scène est plus large que lui */
 function avatar(box,id,o={}){return new Stage(box,id,{max:3,rw:1.4,rim:'#9feaff',...o,pad:{x:.5-.45*Math.min(1,box.parentNode.offsetWidth/(box.offsetWidth||1)),t:.1,b:o.labels===false?.06:.17,min:300,...o.pad}})}
-/* Avatar de l'exercice affiché, avec son guide de tempo */
-function mountStage(id){const box=$(id==='win'?'fini':'exo').querySelector('.stage'),was=playS?.paused;if(playS)playS.end();
- if(!ATH.init()){playS={id,end(){}};const t=$('exo').querySelector('.tempo');t.disabled=true;t.textContent='Animation indisponible sur cet appareil';return}
- playS=avatar(box,id,id==='win'?{pad:{t:.05,b:.08}}:{});if(was!=null)playS.paused=was;if(id==='win')return;
- const t=box.querySelector('.tempo'),L=PH[id]||PH._,g=byId[id].tp.map((v,i)=>[v,L[i],i]).filter(a=>a[1]&&a[0]>=.5);t.lastChild.innerHTML=g.map(a=>`<i style="flex:${a[0]}"></i>`).join('');tempoIcon();const S0=playS;
- S0.tick=p=>{const c=g.find(a=>a[2]===p.i);if(c){const s=c[1]===L[(p.i+1)%4]?c[1]:`${c[1]} ${String(c[0]).replace('.',',')} s`;if(s!==S0.last){S0.last=s;t.firstChild.lastChild.textContent=s}}[...t.lastChild.children].forEach((e,j)=>e.style.setProperty('--k',g[j][2]<p.i?1:g[j][2]===p.i?p.k:0))}}
+/* Avatar avec son guide de tempo : un appui sur le guide met en pause ou relance. null sans WebGL. */
+function liveAvatar(box,id,paused){const t=box.querySelector('.tempo');if(!ATH.init()){t.disabled=true;t.textContent='Animation indisponible sur cet appareil';return null}
+ const s=avatar(box,id),L=PH[id]||PH._,g=byId[id].tp.map((v,i)=>[v,L[i],i]).filter(a=>a[1]&&a[0]>=.5),[b,bars]=t.children;let last='';if(paused!=null)s.paused=paused;
+ const icon=()=>{t.setAttribute('aria-label',s.paused?"Relancer l'animation":"Mettre l'animation en pause");b.innerHTML=ic(s.paused?'play':'pause')+'<span></span>';last='';s.dirty=true};
+ bars.innerHTML=g.map(a=>`<i style="flex:${a[0]}"></i>`).join('');t.onclick=()=>{s.paused=!s.paused;icon()};icon();
+ s.tick=p=>{const c=g.find(a=>a[2]===p.i);if(c){const x=c[1]===L[(p.i+1)%4]?c[1]:`${c[1]} ${String(c[0]).replace('.',',')} s`;if(x!==last){last=x;b.lastChild.textContent=x}}[...bars.children].forEach((e,j)=>e.style.setProperty('--k',g[j][2]<p.i?1:g[j][2]===p.i?p.k:0))};return s}
+function mountStage(id){const win=id==='win',box=$(win?'fini':'exo').querySelector('.stage'),was=playS?.paused;if(playS)playS.end();
+ playS=(win?ATH.init()&&avatar(box,id,{pad:{t:.05,b:.08}}):liveAvatar(box,id,was))||{id,end(){}};if(win&&was!=null)playS.paused=was}
 function setStage(id){if(playS?.id===id)return;const el=$('exo').querySelector('.stage');clearTimeout(swT);if(!playS||id==='win'||playS.id==='win'){el.classList.remove('sw');mountStage(id);return}
  el.classList.add('sw');swT=setTimeout(()=>{if(!el.isConnected)return;const x=plays[pi];mountStage(x?x.e:'win');requestAnimationFrame(()=>el.classList.remove('sw'))},90)}
 const rirTxt=x=>rirOf(x).split(' (')[0];

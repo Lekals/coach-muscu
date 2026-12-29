@@ -66,21 +66,6 @@ const live=new Set();
 let Q=2.5,slow=0; // finesse du rendu, réduite d'elle-même si le téléphone peine
 /* Exercices où l'effort vient en premier : on souffle en tirant ou en poussant, puis on inspire au retour */
 const EFFORT=new Set('ru rp rpa tv re dm el fp ob ci cu cm st tr trl trs trp pal'.split(' '));
-class Scene{
- constructor(cv,o){Object.assign(this,{cv,ctx:cv.getContext('2d'),yaw:0,t:0,in:0,paused:reduce.matches,on:true},o);live.add(this);this.size();this.ro=new ResizeObserver(()=>this.size());this.ro.observe(cv)}
- size(){const r=this.cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,Q),w=Math.round(r.width*d),h=Math.round(r.height*d);if(w&&h&&(w!==this.cv.width||h!==this.cv.height)){this.cv.width=w;this.cv.height=h;this.dirty=true}}
- set(id,tint){if(id!==this.id){this.id=id;this.t=0;this.in=reduce.matches?1:0;this.yaw=0}this.dirty=true}
- step(ms,dt){if(!this.on||!this.id||!this.cv.isConnected||!this.cv.width||this.cv.closest('[hidden]'))return;
-  if(this.paused&&!this.dirty&&this.in>=1)return;
-  if(!this.paused)this.t+=dt;this.in=Math.min(1,this.in+dt/1100);this.dirty=false;
-  const e=byId[this.id],tp=e?e.tp:[.7,.1,.7,.1],p=reduce.matches&&this.paused?{i:1,k:1,u:.6}:ATH.phase(tp,this.t),k=1-Math.pow(1-this.in,3),P=POSES[this.id],b=ms%4300;
-  ATH.draw(this.ctx,this.id,p.u,{yaw:(P.yaw??35)+this.yaw-(1-k)*48,pitch:P.pitch,pad:this.pad,lid:!reduce.matches&&b<150?Math.sin(b/150*Math.PI):0,br:reduce.matches?0:ATH.souffle(tp,this.t,EFFORT.has(this.id)),lag:reduce.matches?null:ATH.lag(this.id,tp,this.t)});
-  this.tick&&this.tick(p,tp)}
- /* Tourner autour de l'athlète avec le doigt, toucher pour mettre en pause */
- drag(el){let x0=null,y0=0,m=0;el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;x0=e.clientX;y0=this.yaw;m=0;try{el.setPointerCapture(e.pointerId)}catch(_){}});
-  el.addEventListener('pointermove',e=>{if(x0===null)return;const d=e.clientX-x0;m=Math.max(m,Math.abs(d));this.yaw=y0-d*.55;this.dirty=true});
-  const up=()=>{x0=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
- end(){live.delete(this);this.ro.disconnect()}}
 let lastF=0;
 function loop(ms){requestAnimationFrame(loop);const d=ms-lastF;if(d<15)return;lastF=ms;if(Q>1.2&&live.size&&d<400){slow=d>34?slow+1:Math.max(0,slow-1);if(slow>45){slow=0;Q=Math.max(1.2,Q-.4);live.forEach(s=>s.size())}}live.forEach(s=>s.step(ms,Math.min(d,60)));thumbs()}
 /* Vignettes fixes, dessinées une à une quand elles deviennent visibles */
@@ -92,10 +77,6 @@ function thumbs(){const c=tq.shift();if(!c)return;if(!c.isConnected)return thumb
  if(ATH.draw(x,id,TU[id]??.5,{pad:{x:.03,t:.04,b:.05,min:w<260?200:260},halo:'#9feaff',haloW:1.1*d,ground:false})){const m=document.createElement('canvas');m.width=w;m.height=h;m.getContext('2d').drawImage(c,0,0);TH.set(k,m)}}
 const th=(id,t)=>`<canvas data-th="${id}" data-t="${t}" aria-hidden="true"></canvas>`;
 const watch=r=>$$('canvas[data-th]',r).forEach(c=>tio.observe(c));
-
-const CK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
-const IC={x:'<path d="M6 6l12 12M18 6L6 18"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',pause:'<path d="M9 6v12M15 6v12"/>',play:'<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>'};
-const ico=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 
 const LOGO='<svg viewBox="90 60 332 400" aria-hidden="true"><path d="M400 151.400A178 178 0 1 1 195.100 88.700" fill="none" stroke="#5673c4" stroke-width="26"/><path d="M108 356L176 262l36 30v64z" fill="url(#lv)"/><path d="M228 356V249.200L292 78v278z" fill="url(#vcg)"/><path d="M308 356V117.700L404 356z" fill="url(#lv)"/></svg>';
 /* Chaque écran défile dans sa propre zone ; un nouveau rendu garde la position */
@@ -155,14 +136,7 @@ const warmList=w=>w.replace(/\.$/,'').split(/, (?:puis )?(?![^(]*\))/).map(t=>`<
 const PH={_:['Descends','Pause','Monte',''],pull:['Tire','Tiens','Relâche',''],up:['Monte','Tiens','Redescends',''],hold:['Tiens','Tiens','Tiens','Tiens']};
 Object.assign(PH,{ru:PH.pull,rp:PH.pull,rpa:PH.pull,tv:PH.pull,re:PH.pull,fp:PH.pull,tr:['Tire','Tiens','Redescends',''],trl:['Tire','Tiens','Redescends',''],trs:['Tire','Tiens','Redescends',''],trp:['Tire','Tiens','Redescends',''],cu:PH.up,dm:['Pousse','','Redescends',''],el:PH.up,ob:PH.up,ci:PH.up,cm:PH.up,st:PH.up,ht:['Descends','','Monte','Serre'],pf:['Descends','','Monte','Serre'],
  pl:PH.hold,eq:PH.hold,plat:['Descends','','Monte','Tiens'],cop:['Descends','','Monte','Tiens'],se:['Va toucher loin','','Reviens',''],ev:['Tourne vers l\'extérieur','','Reviens',''],mw:['Écarte','','Ramène',''],dbg:['Allonge','','Reviens',''],bd:['Allonge','Tiens','Reviens',''],pal:['Pousse','Tiens','Ramène',''],sc:['Marche','Marche','Marche','Marche'],cv:['Creuse le dos','','Enroule',''],rt:['Ouvre','','Referme',''],mc:['Avance le genou','','Reviens',''],h90:['Bascule','','Bascule','']});
-function tempoUI(el){let last='',lid='';return function(p,tp){const L=PH[this.id]||PH._,seg=tp.map((t,i)=>[t,L[i],i]).filter(x=>x[1]&&x[0]>=.5);
- if(lid!==this.id){lid=this.id;last='';el.innerHTML=`<b></b><div>${seg.map(([t,,i])=>`<i data-i="${i}" style="flex:${t}"></i>`).join('')}</div>`}
- const c=seg.find(x=>x[2]===p.i),b=el.firstChild;if(c){const s=c[1]===L[(p.i+1)%4]?'':` ${String(Math.round(c[0]*10)/10).replace('.',',')} s`,t=c[1]+s;if(t!==last){last=t;b.textContent=t}}
- $$('i',el).forEach(i=>i.style.setProperty('--k',+i.dataset.i<p.i?1:+i.dataset.i===p.i?p.k.toFixed(3):0))}}
 function openPlay(i){pi=i;if(location.hash!=='#seance')location.hash='seance';else renderPlay()}
-function sceneHtml(id){return `<div class="scene" id="${id}"><canvas></canvas><button class="ico pp" aria-label="Mettre l'animation en pause">${ico(reduce.matches?'play':'pause')}</button><div class="tempo" aria-hidden="true"></div></div>`}
-function bindScene(el){const sc=new Scene(el.querySelector('canvas'),{pad:{x:.05,t:.05,b:.2,min:330}});sc.tick=tempoUI(el.querySelector('.tempo'));sc.drag(el);const b=el.querySelector('.pp');b.onclick=()=>{sc.paused=!sc.paused;b.innerHTML=ico(sc.paused?'play':'pause');b.setAttribute('aria-label',sc.paused?"Relancer l'animation":"Mettre l'animation en pause")};
- if(!ATH.init()){sc.on=false;el.querySelector('.tempo').innerHTML="<b>Animation indisponible sur cet appareil</b>"}return sc}
 /* renderPlay, goTo et sync : voir seance.js */
 
 /* ---------- Fin de séance et envoi au coach ---------- */
@@ -239,9 +213,11 @@ function libGrid(){const el0=$('lib');GR.forEach((g,i)=>$('g'+i).setAttribute('a
  $('grid').innerHTML=l.length?l.map(e=>`<button class="card" data-x="${e.id}"><span class="th">${th(e.id,GT[e.g])}</span><b>${e.n}</b><small>${e.m}</small></button>`).join(''):`<div class="empty">${ic('search')}<b>Aucun exercice avec ces filtres</b><p>Retire un filtre ou change de mot.</p>${go('Tout afficher',{id:'raz',c:'alt'})}</div>`;
  if($('raz'))$('raz').onclick=()=>{fg='Tous';fe.clear();fq=$('q').value='';libGrid()};frames(el0);
  $$('[data-x]',$('grid')).forEach(b=>b.onclick=()=>{location.hash='ex-'+b.dataset.x});watch($('grid'))}
-function renderFiche(id){const e=byId[id],el=$('fiche'),t=GT[e.g];el.className='play t-'+t;
- el.innerHTML=`<div class="bar"><button class="ico" id="fx" aria-label="Fermer la fiche">${ico('x')}</button></div>${sceneHtml('fscene')}<div class="sheet"><div class="ficheb"><h2>${e.n}</h2><p class="mute">${e.m}</p><p>${e.why}</p><h3>Bien le faire</h3><ul>${e.c.map(c=>`<li>${c}</li>`).join('')}</ul><h3>Si ça gêne</h3><p>${e.alt}</p><h3>Matériel</h3><p>${e.eq.join(', ')}</p></div></div>`;
- if(libS)libS.end();libS=bindScene($('fscene'));libS.set(id,t);$('fscene').querySelector('canvas').setAttribute('role','img');$('fscene').querySelector('canvas').setAttribute('aria-label','Démonstration : '+e.n);$('fx').onclick=closeTop}
+function renderFiche(id){const e=byId[id],el=$('fiche');
+ el.innerHTML=`<div class="scr ses fic"><header><button class="sq" id="fx" aria-label="Fermer la fiche">${ic('x')}</button></header>
+ <main class="exo"><div class="ow"><div class="orb">${ring(1,-1,0)}<div class="disc"></div><div class="stage"><button class="tempo"><b></b><div aria-hidden="true"></div></button></div></div></div>
+ <div class="ficheb"><h1>${e.n}</h1><p class="mus">${e.m}</p><p class="why">${e.why}</p><h2>Bien le faire</h2><ul>${e.c.map(c=>`<li>${c}</li>`).join('')}</ul><h2>Si ça gêne</h2><p>${e.alt}</p><h2>Matériel</h2><p>${e.eq.join(', ')}</p></div></main></div>`;
+ if(libS)libS.end();libS=liveAvatar(el.querySelector('.stage'),id);$('fx').onclick=closeTop;frames(el)}
 
 /* ---------- Carnet ---------- */
 let carS=null;
@@ -278,7 +254,7 @@ function route(){const h=location.hash.slice(1),ex=/^ex-/.test(h)&&byId[h.slice(
  if(homeS)homeS.on=v==='home'&&!over;
  if(play)renderPlay();if(ex)renderFiche(ex);
  const f=play?$('px'):ex?$('fx'):null;if(f)f.focus({focusVisible:false});
- document.querySelector('meta[name=theme-color]')?.setAttribute('content',play||v==='home'||v==='lib'&&!ex?'#0a1233':ex?TINT[GT[byId[ex].g]]:'#ffffff');
+ document.querySelector('meta[name=theme-color]')?.setAttribute('content',play||ex||v!=='car'?'#0a1233':'#ffffff');
  scrollTo(0,same&&was===cur?y:0);{const e=$(v).querySelector('.scroll');if(e)e.scrollTop=same&&was===cur?y2:0;frames($(v))}}
 addEventListener('hashchange',()=>{inApp=true;route()});
 addEventListener('keydown',e=>{if($('play').hidden||/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key==='Escape'&&!$('fiche').hidden)closeTop();return}if($('play').querySelector('dialog[open]'))return;if(e.key==='ArrowRight')goTo(pi+1);if(e.key==='ArrowLeft')goTo(pi-1);if(e.key==='Escape')closeTop()});

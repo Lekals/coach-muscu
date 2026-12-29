@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble Vision Coach à partir de src/.
+"""Assemble Atalante à partir de src/.
   python3 build.py            -> index.html (app installée, GitHub Pages) et nouvelle version du cache de sw.js
   python3 build.py apercu X   -> X, même page sans les fichiers PWA (artefact claude.ai)"""
 import base64,hashlib,pathlib,re,sys
@@ -13,7 +13,7 @@ def page(pwa):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Vision Coach</title>
+<title>Atalante</title>
 <meta name="claude:search" content="Application de musculation à domicile, en français, pensée pour smartphone. Un athlète 3D animé montre chaque exercice au bon tempo, avec les muscles travaillés allumés en orange. On suit la séance en plein écran, on note charges et répétitions, on envoie son ressenti, on consulte un carnet de charges et une bibliothèque d'exercices avec haltères, banc, élastiques et kettlebell.">
 <meta name="theme-color" content="#a9d3f2">
 '''
@@ -21,7 +21,7 @@ def page(pwa):
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Vision Coach">
+<meta name="apple-mobile-web-app-title" content="Atalante">
 '''
     end="\n<script>\nif('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}\n</script>" if pwa else ''
     return head+'<style>\n'+css+'</style>\n</head>\n'+rd('page.html')+'<script>\n{\n'+js+'\n}\n</script>'+end+'\n</body>\n</html>\n'

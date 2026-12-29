@@ -1,5 +1,5 @@
 /* ============================================================
-   Vision Coach : écrans et logique. Les données de séance sont dans programme.js.
+   Atalante : écrans et logique. Les données de séance sont dans programme.js.
    ============================================================ */
 const $=i=>document.getElementById(i),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -117,7 +117,7 @@ function renderHome(){
  const isDone=i=>{const x=S[i],d=store.get('done',{})[keyOf(wk,x)]||{};return sent[keyOf(wk,x)]||exsOf(wk,x,false).every(e=>d[e.e])};
  const date=dt(wk,sOff(wk,s)),diff=Math.round((date-today)/864e5),when=diff===0?"Aujourd'hui":diff===1?'Demain':lfmt(date).replace(/^./,c=>c.toUpperCase());
  const h=$('home');h.className='view t-'+s.id;
- h.innerHTML=`<header class="hero stagebg"><div class="top"><div class="logo">Vision <b>Coach</b></div><span class="mutei"><b>${W[wk].n}</b> du bloc 1</span></div>
+ h.innerHTML=`<header class="hero stagebg"><div class="top"><div class="logo">Atalante</div><span class="mutei"><b>${W[wk].n}</b> du bloc 1</span></div>
  <div class="days" role="group" aria-label="Séances de la semaine">${order.map(([i])=>`<button data-si="${i}" aria-pressed="${i===si}"><b>${adj(wk,S[i]).sub?adj(wk,S[i]).sh||adj(wk,S[i]).ti:S[i].sh}</b><small>${fmt(dt(wk,sOff(wk,S[i])))}</small>${isDone(i)?`<span class="dn tick on">${CK}</span><span class="sr">faite</span>`:''}</button>`).join('')}</div>
  <h1>${esc(sTi(wk,s))}</h1><p class="when">${when}, ${(short?'25 min':(A.dur||s.dur)).replace('environ ','')}${s.day!==sDay(wk,s)?' (reportée)':''}</p>${canSwap(wk,s)?`<button class="swap" id="swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>${A.alt?s.alt.back:s.alt.go}</button>`:''}
  <div class="cv"><canvas id="hcv" role="img" aria-label="Démonstration : ${esc(byId[lead].n)}"></canvas></div>
@@ -278,7 +278,7 @@ const EQ=['Haltères','Banc','Élastiques','Kettlebell','Poids du corps','Tapis'
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let fg='Tous',fe=new Set(),fq='',libS=null;
 function renderLib(){const el=$('lib');
- if(!el.firstChild){el.innerHTML=`<div class="pad"><div class="logo">Vision <b style="color:#e8420a">Coach</b></div><h1>Bibliothèque</h1><input class="find" id="q" type="search" placeholder="Un exercice, un muscle…" aria-label="Chercher un exercice ou un muscle"></div><div class="stick"><div class="scr" id="fg" role="group" aria-label="Groupe musculaire"></div></div><details class="eqf"><summary id="eqs">Mon matériel</summary><div class="chips" id="fe"></div></details><p class="cnt" id="cnt" role="status"></p><div class="grid" id="grid"></div>`;
+ if(!el.firstChild){el.innerHTML=`<div class="pad"><div class="logo">Atalante</div><h1>Bibliothèque</h1><input class="find" id="q" type="search" placeholder="Un exercice, un muscle…" aria-label="Chercher un exercice ou un muscle"></div><div class="stick"><div class="scr" id="fg" role="group" aria-label="Groupe musculaire"></div></div><details class="eqf"><summary id="eqs">Mon matériel</summary><div class="chips" id="fe"></div></details><p class="cnt" id="cnt" role="status"></p><div class="grid" id="grid"></div>`;
   $('q').oninput=e=>{fq=e.target.value;libGrid()};
   $('fg').innerHTML=GR.map((g,i)=>`<button class="chip" id="g${i}">${g==='Mollets et proprioception'?'Mollets, équilibre':g}</button>`).join('');
   $('fe').innerHTML=EQ.map((g,i)=>`<button class="chip" id="e${i}">${g}</button>`).join('');
@@ -305,7 +305,7 @@ function carRows(s){const log=store.get('log',{}),H=hidOf(s);
  return {rows,fb:W.flatMap((w,i)=>[baseKey(i,s),altKey(i,s)].map(k=>{const v=((log[k]||{})._fb||'').trim();return v?[w.n,v]:null})).filter(Boolean)}}
 function renderCar(){if(carS===null)carS=si;const s=S[carS],D=carRows(s),el=$('car');el.className='view page t-'+s.id;
  const line=([w,v])=>{const p=v.match(/^([^:]*):(.*)$/);return p?`<div class="ln"><span>${w}</span><b>${esc(p[1].trim())}</b><i>${esc(p[2].trim())}</i></div>`:`<div class="ln f"><span>${w}</span><i>${esc(v)}</i></div>`};
- el.innerHTML=`<div class="pad"><div class="logo">Vision <b style="color:#e8420a">Coach</b></div><h1>Carnet</h1><div class="seg g" role="group" aria-label="Séance">${S.map((x,i)=>`<button data-cs="${i}" aria-pressed="${i===carS}">${x.sh}</button>`).join('')}</div>
+ el.innerHTML=`<div class="pad"><div class="logo">Atalante</div><h1>Carnet</h1><div class="seg g" role="group" aria-label="Séance">${S.map((x,i)=>`<button data-cs="${i}" aria-pressed="${i===carS}">${x.sh}</button>`).join('')}</div>
  <div style="margin-top:18px">${D.rows.map(r=>`<div class="cr"><span class="th">${th(r.x.e,s.id)}</span><div><h3>${esc(r.n)}</h3>${r.l.length?r.l.map(line).join(''):`<p class="mute">Rien de noté. Prévu : ${esc(r.x.w.split(',')[0])}</p>`}</div></div>`).join('')}</div>
  ${D.fb.length?`<h2 style="margin:26px 0 8px">Ressenti</h2>${D.fb.map(x=>`<p style="margin-top:6px"><b>${x[0]}</b> ${esc(x[1])}</p>`).join('')}`:''}
  <button class="ghost" id="ccopy" style="margin-top:22px;width:100%">Copier tout le carnet</button><p class="st" id="ccpd" role="status"></p><textarea id="ccbox" readonly hidden aria-label="Carnet en texte"></textarea></div><div class="sync" id="sync"></div>`;

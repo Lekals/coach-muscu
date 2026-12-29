@@ -1,4 +1,4 @@
-# Vision Coach
+# Atalante
 
 Application web (PWA) de musculation à domicile : séances du bloc en cours, athlète 3D animé, carnet de charges et bibliothèque d'exercices.
 

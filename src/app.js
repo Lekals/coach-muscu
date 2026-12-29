@@ -247,19 +247,20 @@ function renderCar(){if(carS===null)carS=si;const s=S[carS],D=carRows(s),el=$('c
 let cur='',inApp=false;
 function closeTop(){inApp?history.back():location.hash=cur}
 function route(){const h=location.hash.slice(1),ex=/^ex-/.test(h)&&byId[h.slice(3)]?h.slice(3):null,play=h==='seance';
- const v=ex||h==='bibliotheque'?'lib':h==='carnet'?'car':'home',same=!$(v).hidden&&$(v).firstChild,was=cur;cur=v==='lib'?'bibliotheque':v==='car'?'carnet':'seances';
- for(const k of ['home','lib','car']){$(k).hidden=k!==v;$('t-'+k).setAttribute('aria-current',String(k===v))}
+ const v=ex||h==='bibliotheque'?'lib':h==='carnet'?'car':h==='seances'||play&&cur!=='cockpit'?'home':'coc',same=!$(v).hidden&&$(v).firstChild,was=cur;cur=v==='lib'?'bibliotheque':v==='car'?'carnet':v==='coc'?'cockpit':'seances';
+ for(const k of ['coc','home','lib','car']){$(k).hidden=k!==v;$('t-'+k).setAttribute('aria-current',String(k===v))}
  const over=ex||play,y=scrollY,y2=topOf(v);
  if(!play&&playS){playS.end();playS=null;$('play').innerHTML=''}if(!ex&&libS){libS.end();libS=null;$('fiche').innerHTML=''}
  $('play').hidden=!play;$('fiche').hidden=!ex;document.body.classList.toggle('lock',!!over);
- for(const k of ['home','lib','car'])$(k).inert=!!over;
+ for(const k of ['coc','home','lib','car'])$(k).inert=!!over;
  if(homeS)homeS.on=v==='home'&&!over;
  if(v==='home'&&!(play&&same))renderHome();if(v==='lib')renderLib();if(v==='car')renderCar();
  if(homeS)homeS.on=v==='home'&&!over;
+ if(v==='coc'&&!over)Cockpit.montre();else Cockpit.cache();
  if(play)renderPlay();if(ex)renderFiche(ex);
  const f=play?$('px'):ex?$('fx'):null;if(f)f.focus({focusVisible:false});
  scrollTo(0,same&&was===cur?y:0);{const e=$(v).querySelector('.scroll');if(e)e.scrollTop=same&&was===cur?y2:0;frames($(v))}}
 addEventListener('hashchange',()=>{inApp=true;route()});
 addEventListener('keydown',e=>{if($('play').hidden||/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key==='Escape'&&!$('fiche').hidden)closeTop();return}if($('play').querySelector('dialog[open]'))return;if(e.key==='ArrowRight')goTo(pi+1);if(e.key==='ArrowLeft')goTo(pi-1);if(e.key==='Escape')closeTop()});
-ATH.onLost(()=>{TH.clear();setTimeout(()=>{live.forEach(s=>s.dirty=true)},300)});
-route();requestAnimationFrame(loop);pullSync(false);
+ATH.onLost(()=>{TH.clear();setTimeout(()=>{live.forEach(s=>s.dirty=true);Cockpit.redessine()},300)});
+route();requestAnimationFrame(loop);pullSync(false);Cockpit.demarre();

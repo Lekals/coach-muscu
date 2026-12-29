@@ -1,5 +1,5 @@
 // Service worker : l'app marche hors ligne et se met à jour toute seule.
-const CACHE = 'coach-40d7e3ec';
+const CACHE = 'coach-30e38aaf';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -16,6 +16,8 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // Retour de connexion COROS : l'adresse porte un code à usage unique, on ne la garde pas
+  if (url.searchParams.has('code')) return;
   // Pages de l'app : réseau d'abord (pour recevoir les nouvelles séances), cache si hors ligne.
   if (req.mode === 'navigate' || url.origin === location.origin) {
     e.respondWith(fetch(req).then(res => {

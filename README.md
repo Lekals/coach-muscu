@@ -16,8 +16,11 @@ Le carnet est enregistré sur le téléphone (localStorage) et sauvegardé en li
 | `src/perso.js` | L'athlète : couleurs, épaisseurs de trait, visage, cheveux |
 | `src/corps.js` | Données du corps (générées, silhouette MakeHuman CC0) |
 | `src/athlete.js` | Moteur 3D : squelette, matériel, rendu encré WebGL2 |
-| `src/app.js` | Écrans, saisie, envoi au coach, sauvegarde |
-| `src/style.css`, `src/page.html` | Styles et structure |
+| `src/seance.js` | Séance plein écran : séries, repos, records, corrections |
+| `src/stage.js`, `src/ds.js` | Scène de l'avatar (lignes vers les muscles), icônes, biseaux, anneau |
+| `src/app.js` | Accueil, bibliothèque, carnet, envoi au coach, sauvegarde |
+| `src/systeme.css` | Design system fond nuit (écrans marqués `.vc`) |
+| `src/style.css`, `src/page.html` | Style des écrans pas encore refaits, structure |
 
 Après une modification :
 

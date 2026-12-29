@@ -56,8 +56,6 @@ function preW(w){const t=w.split(',')[0].trim();return /poids du corps|^PDC/i.te
 function parseLog(v,x){v=(v||'').trim();if(!v)return {load:preW(x.w),reps:[]};
  const m=v.match(/^([^:]*?)\s*:\s*((?:\d+(?:\s*[,\s]\s*\d+)*)?)\s*,?$/);
  return m&&m[1]?{load:m[1],reps:m[2]?m[2].split(/[,\s]+/).filter(Boolean):[]}:{free:v}}
-const joinLog=o=>o.load+' : '+o.reps.map(r=>r.trim()).filter(Boolean).join(', ');
-const stepKg=(l,d)=>l.replace(/(\d+(?:[.,]\d+)?)(\s*kg)/,(m,n,k)=>String(Math.max(1,parseFloat(n.replace(',','.'))+d)).replace('.',',')+k);
 /* Dernier résultat noté avant la semaine affichée */
 function lastLog(id){const log=store.get('log',{});for(let w=wk-1;w>=0;w--)for(const s of S)for(const k of [baseKey(w,s),altKey(w,s)]){const v=((log[k]||{})[id]||'').trim();if(v&&!/:$/.test(v))return [W[w].n,v]}return null}
 
@@ -141,7 +139,7 @@ function renderHome(){
  $$('[data-go]',h).forEach(b=>b.onclick=()=>openPlay(+b.dataset.go));
  $$('[data-rs]',h).forEach(b=>b.onclick=()=>{const a=store.get('hidden',{});a[s.id]=(a[s.id]||[]).filter(x=>x!==b.dataset.rs);store.set('hidden',a);const y=scrollY;renderHome();scrollTo(0,y)});
  if($('swap'))$('swap').onclick=()=>{const a=store.get('swap',{});a[baseKey(wk,s)]=!A.alt;store.set('swap',a);renderHome();$('swap').focus({focusVisible:false})};
- $('start').onclick=()=>{const i=L.findIndex(x=>!D[x.e]);openPlay(i<0?0:i)};
+ $('start').onclick=()=>{const st=nextStep(L,keyOf());openPlay(st?L.indexOf(st.x):0)};
  $('fbgo').onclick=()=>openPlay(L.length);
  const old=homeS;if(old)old.end();homeS=new Scene($('hcv'),{pad:{x:.04,t:.04,b:.08,min:330}});homeS.set(lead,s.id);if(old&&old.id===lead){homeS.in=1;homeS.t=old.t}homeS.drag($('hcv').parentNode);
  watch(h)}
@@ -156,73 +154,18 @@ function tempoUI(el){let last='',lid='';return function(p,tp){const L=PH[this.id
  if(lid!==this.id){lid=this.id;last='';el.innerHTML=`<b></b><div>${seg.map(([t,,i])=>`<i data-i="${i}" style="flex:${t}"></i>`).join('')}</div>`}
  const c=seg.find(x=>x[2]===p.i),b=el.firstChild;if(c){const s=c[1]===L[(p.i+1)%4]?'':` ${String(Math.round(c[0]*10)/10).replace('.',',')} s`,t=c[1]+s;if(t!==last){last=t;b.textContent=t}}
  $$('i',el).forEach(i=>i.style.setProperty('--k',+i.dataset.i<p.i?1:+i.dataset.i===p.i?p.k.toFixed(3):0))}}
-let playS=null;
 function openPlay(i){pi=i;if(location.hash!=='#seance')location.hash='seance';else renderPlay()}
 function sceneHtml(id){return `<div class="scene" id="${id}"><canvas></canvas><button class="ico pp" aria-label="Mettre l'animation en pause">${ico(reduce.matches?'play':'pause')}</button><div class="tempo" aria-hidden="true"></div></div>`}
 function bindScene(el){const sc=new Scene(el.querySelector('canvas'),{pad:{x:.05,t:.05,b:.2,min:330}});sc.tick=tempoUI(el.querySelector('.tempo'));sc.drag(el);const b=el.querySelector('.pp');b.onclick=()=>{sc.paused=!sc.paused;b.innerHTML=ico(sc.paused?'play':'pause');b.setAttribute('aria-label',sc.paused?"Relancer l'animation":"Mettre l'animation en pause")};
  if(!ATH.init()){sc.on=false;el.querySelector('.tempo').innerHTML="<b>Animation indisponible sur cet appareil</b>"}return sc}
-function renderPlay(){
- const s=S[si],L=exsOf(),key=keyOf(),A=adj(wk,s),el=$('play');plays=L;pi=Math.max(0,Math.min(pi,L.length));
- el.className='play t-'+s.id;
- el.innerHTML=`<div class="bar"><button class="ico" id="px" aria-label="Fermer la séance">${ico('x')}</button><div class="steps">${L.map((x,i)=>`<button data-p="${i}" aria-label="${esc(byId[x.e].n)}"><i></i></button>`).join('')}<button data-p="${L.length}" aria-label="Retour au coach"><i></i></button></div></div>
- ${sceneHtml('pscene')}
- <div class="sheet"><div class="pager" id="pager">${L.map((x,i)=>pageHtml(x,i,L,key)).join('')}${endHtml(s,key)}</div>
- <div class="foot"><button class="ico" id="pp" aria-label="Exercice précédent">${ico('l')}</button><button class="go" id="pdo"></button><button class="ico" id="pn" aria-label="Exercice suivant">${ico('r')}</button></div></div>`;
- if(playS)playS.end();playS=bindScene($('pscene'));
- $('px').onclick=closeTop;
- const pg=$('pager');
- $$('[data-p]',el).forEach(b=>b.onclick=()=>goTo(+b.dataset.p));
- $('pp').onclick=()=>goTo(pi-1);$('pn').onclick=()=>goTo(pi+1);
- let raf=0;pg.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const i=Math.round(pg.scrollLeft/pg.clientWidth);if(i!==pi&&(!pg.dataset.to||+pg.dataset.to===i)){pi=i;delete pg.dataset.to;sync()}})});
- L.forEach((x,i)=>bindLog(x,pg.children[i],key));
- bindEnd(s,key,L);
- $$('[data-rm]',el).forEach(b=>b.onclick=()=>{const a=store.get('hidden',{});a[s.id]=[...new Set([...(a[s.id]||[]),b.dataset.rm])];store.set('hidden',a);renderPlay()});
- $('pdo').onclick=()=>{const x=plays[pi];if(!x){sendNow(s,key,L);return}
-  const D=store.get('done',{})[key]||{},v=!D[x.e];const p=pg.children[pi],cur=p._val&&p._val();if(v&&cur&&cur.trim())put('log',key,x.e,cur);
-  put('done',key,x.e,v);navigator.vibrate?.(v?14:0);sync();
-  if(v){const D2=store.get('done',{})[key];let n=L.findIndex((y,j)=>j>pi&&!D2[y.e]);if(n<0)n=L.findIndex(y=>!D2[y.e]);if(n<0)n=L.length;setTimeout(()=>goTo(n),260)}};
- pg.scrollLeft=pi*pg.clientWidth;sync()}
-function goTo(i){i=Math.max(0,Math.min(i,plays.length));const pg=$('pager');pi=i;pg.dataset.to=i;pg.scrollTo({left:i*pg.clientWidth,behavior:reduce.matches?'auto':'smooth'});sync()}
-function sync(){const key=keyOf(),D=store.get('done',{})[key]||{},x=plays[pi],s=S[si],el=$('play');
- $$('.steps button',el).forEach((b,i)=>{b.classList.toggle('c',i===pi);b.classList.toggle('d',i<plays.length?!!D[plays[i].e]:!!store.get('sent',{})[key]);b.toggleAttribute('aria-current',i===pi)});
- $$('.pg',el).forEach((p,i)=>p.inert=i!==pi);
- const d=$('pdo'),on=x&&D[x.e];d.classList.toggle('ok',!!on);d.setAttribute('aria-pressed',String(!!on));
- d.innerHTML=x?(on?CK+' Fait':'Fait'):(store.get('sent',{})[key]?'Renvoyer mon retour':'Envoyer au coach');
- $('pp').disabled=pi===0;$('pn').disabled=pi===plays.length;
- $('pscene').querySelector('.tempo').hidden=!x;$('pscene').querySelector('canvas').setAttribute('role','img');$('pscene').querySelector('canvas').setAttribute('aria-label',x?'Démonstration : '+byId[x.e].n:'Fin de séance');
- playS.set(x?x.e:'win',s.id);
- if(!x){const left=plays.filter(y=>!D[y.e]).length;$('endt').textContent=left?(left===1?'Il reste 1 exercice':`Il reste ${left} exercices`):'Séance terminée'}}
-function pageHtml(x,i,L,key){const e=byId[x.e],k=kgOf(x),[r,per]=x.r.split(' /'),b=blocks(L).find(b=>b.x.includes(x)),j=b.x.indexOf(x),nx=b.x[j+1],rs=restOf(b),pv=lastLog(x.e);
- const then=nx?`Enchaîne sans repos avec ${byId[nx.e].n.charAt(0).toLowerCase()+byId[nx.e].n.slice(1)}`:j>0?`Repos ${rs}, puis reviens à ${byId[b.x[0].e].n.charAt(0).toLowerCase()+byId[b.x[0].e].n.slice(1)}`:rs?`Repos ${rs} entre les séries`:'';
- return `<section class="pg" aria-label="${esc(e.n)}"><h2>${e.n}</h2><p class="mus">${e.m}</p>
- <div class="big"><div><b>${/\d/.test(r)?nSets(x)+' × '+r:nSets(x)}</b><small>${!/\d/.test(r)?'séries '+r:x.tour?'tours × reps':'séries × reps'}${per?', par '+per:''}</small></div><div><b class="${k.m.length>9?'s':k.m.length>6?'m':''}">${esc(k.m)}</b><small>${esc(k.n||'charge prévue')}</small></div><div><b>${rirOf(x).split(' (')[0]}</b><small>${(rirOf(x).match(/\((.*)\)/)||[0,'RIR'])[1]}</small></div></div>
- <div class="log" data-log="${x.e}"></div>
- ${then?`<p class="then">${then}</p>`:''}
- ${pv?`<p class="prev">Dernière fois (${pv[0]}) : <b>${esc(pv[1])}</b></p>`:''}
- <details class="tech"><summary>Technique</summary><ul>${e.c.map(c=>`<li>${c}</li>`).join('')}</ul><p>Tempo ${x.t}</p><p>Si ça gêne : ${e.alt.charAt(0).toLowerCase()+e.alt.slice(1)}</p>${adj(wk,S[si]).sub?'':`<button class="lnk" data-rm="${x.e}">Retirer de la séance</button>`}</details></section>`}
-function bindLog(x,pg,key){const box=pg.querySelector('[data-log]');let o=parseLog((store.get('log',{})[key]||{})[x.e],x);
- const val=()=>o.free!=null?o.free:joinLog(o);pg._val=val;
- const save=()=>put('log',key,x.e,val());
- const draw=()=>{const id=`lg_${key}_${x.e}`;
-  if(o.free!=null){box.innerHTML=`<div class="lh"><h3><label for="${id}">Mon résultat</label></h3><button class="lnk">Saisie rapide</button></div><input class="free" id="${id}" value="${esc(o.free)}" placeholder="28 kg : 12, 11, 10">`;
-   box.querySelector('input').oninput=e=>{o.free=e.target.value;save()};
-   box.querySelector('.lnk').onclick=()=>{const p=parseLog(o.free,x);o=p.free!=null?{load:preW(x.w),reps:(o.free.split(':')[1]||'').match(/\d+/g)||[]}:p;draw()};return}
-  const kg=/\d\s*kg$/.test(o.load),n=Math.max(sets(x),o.reps.length);
-  box.innerHTML=`<div class="lh"><h3>Mon résultat</h3><button class="lnk">Écrire librement</button></div>
-  <div class="load">${kg?`<button data-d="-1" aria-label="Moins 1 kg">−</button><output aria-live="polite">${esc(o.load)}</output><button data-d="1" aria-label="Plus 1 kg">+</button>`:`<span class="fix">${esc(o.load==='PDC'?'Poids du corps':o.load)}</span>`}</div>
-  <div class="reps">${Array.from({length:n},(_,i)=>`<label><input id="${id}_${i}" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="${i<n-1?'next':'done'}" value="${esc(o.reps[i]||'')}" placeholder="${/^\d/.test(x.r)?x.r.split(' /')[0].split('-').pop():'–'}">Série ${i+1}</label>`).join('')}</div>`;
-  box.querySelector('.lnk').onclick=()=>{o={free:joinLog(o)};draw();box.querySelector('input').focus()};
-  $$('[data-d]',box).forEach(b=>b.onclick=()=>{o.load=stepKg(o.load,+b.dataset.d);box.querySelector('output').textContent=o.load;save()});
-  $$('input',box).forEach((f,i,F)=>{f.oninput=()=>{f.value=f.value.replace(/\D/g,'');for(let k=0;k<F.length;k++)o.reps[k]=F[k].value;save()};
-   f.onfocus=()=>f.select();f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();F[i+1]?F[i+1].focus():f.blur()}}})};
- draw()}
+/* renderPlay, goTo et sync : voir seance.js */
 
 /* ---------- Fin de séance et envoi au coach ---------- */
 const FEEL=['Facile','Comme prévu','Trop dur','Une douleur'];
-function endHtml(s,key){const L=store.get('log',{})[key]||{};return `<section class="pg" aria-label="Retour au coach"><h2 id="endt">Séance terminée</h2><p class="mus">Ton coach lit ce retour ce soir et ajuste la suite.</p>
- <div class="chips" style="margin-top:16px">${FEEL.map(f=>`<button class="chip" data-f="${f}">${f}</button>`).join('')}</div>
+function endHtml(s,key){const L=store.get('log',{})[key]||{};return `<h1 id="endt">Séance terminée</h1><p class="mus">Ton coach lit ce retour ce soir et ajuste la suite.</p>
+ <div class="chips" role="group" aria-label="Ressenti">${FEEL.map(f=>`<button class="chip" data-c="8" data-f="${f}">${f}</button>`).join('')}</div>
  <label class="sr" for="fb_${key}">Mon ressenti</label><textarea id="fb_${key}" placeholder="Énergie, douleur, séries ratées…">${esc(L._fb||'')}</textarea>
- <p class="st" id="cpd" role="status"></p><textarea id="cpbox" aria-label="Retour en texte" readonly hidden></textarea></section>`}
+ <p class="st1" id="cpd" role="status"></p><textarea id="cpbox" aria-label="Retour en texte" readonly hidden></textarea>`}
 function bindEnd(s,key){const t=$('fb_'+key),mark=()=>$$('[data-f]',$('play')).forEach(b=>b.setAttribute('aria-pressed',String(t.value.includes(b.dataset.f))));
  t.oninput=()=>{put('log',key,'_fb',t.value);mark()};
  $$('[data-f]',$('play')).forEach(b=>b.onclick=()=>{const f=b.dataset.f;t.value=t.value.includes(f)?t.value.replace(new RegExp(f+'\\.?\\s*'),'').trim():(t.value.trim()+(t.value.trim()&&!/[.!?]$/.test(t.value.trim())?'. ':t.value.trim()?' ':'')+f+'. ');put('log',key,'_fb',t.value);mark()});
@@ -238,14 +181,14 @@ function sendNow(s,key,L){const lg=store.get('log',{})[key]||{},fb=lg._fb||'',A=
 const FB={p:'vision-coach-3f660',k:'AIzaSyBM34ssRDsF4kK-0R1yyhr_CTfLZSf42Q0'},FSB=`https://firestore.googleapis.com/v1/projects/${FB.p}/databases/(default)/documents/`;
 function fsVal(v){if(typeof v==='string')return{stringValue:v};if(typeof v==='number')return{integerValue:String(v)};if(typeof v==='boolean')return{booleanValue:v};
  if(v&&typeof v==='object')return{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fsVal(x)]))}};return{nullValue:null}}
-async function sendFeedback(key,txt,doc){const bt=$('pdo'),cp=$('cpd');bt.disabled=true;bt.textContent='Envoi…';
+async function sendFeedback(key,txt,doc){const cp=$('cpd');sending=true;sync();
  const data=Object.assign({cle:key,ts:new Date().toISOString(),source:location.protocol==='https:'&&!/claude/.test(location.hostname)?'app':'claude'},doc);
  try{const r=await fetch(`${FSB}retours?key=${FB.k}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,fsVal(v)]))})});
   if(!r.ok)throw new Error('HTTP '+r.status);
   const all=store.get('sent',{});all[key]=data.ts;store.set('sent',all);cp.textContent=sentTxt(data.ts);navigator.vibrate?.(20)
  }catch(e){try{await navigator.clipboard.writeText(txt);cp.textContent="L'envoi n'est pas passé. Ton retour est copié : colle-le dans le chat, ou réessaie avec du réseau."}
   catch(e2){const t=$('cpbox');t.hidden=false;t.value=txt;t.select();cp.textContent="L'envoi n'est pas passé. Copie ce texte dans le chat, ou réessaie avec du réseau."}}
- bt.disabled=false;sync()}
+ sending=false;sync()}
 
 /* ---------- Carnet sauvegardé en ligne (document /carnets/{code}) ---------- */
 function syncCode(){let c=localStorage.getItem('cm_code');if(!c){const a=new Uint8Array(15);crypto.getRandomValues(a);c='VC'+[...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');localStorage.setItem('cm_code',c)}return c}
@@ -329,10 +272,10 @@ function route(){const h=location.hash.slice(1),ex=/^ex-/.test(h)&&byId[h.slice(
  if(homeS)homeS.on=v==='home'&&!over;
  if(play)renderPlay();if(ex)renderFiche(ex);
  const f=play?$('px'):ex?$('fx'):null;if(f)f.focus({focusVisible:false});
- document.querySelector('meta[name=theme-color]')?.setAttribute('content',play||v==='home'?TINT[S[si].id]:ex?TINT[GT[byId[ex].g]]:'#ffffff');
+ document.querySelector('meta[name=theme-color]')?.setAttribute('content',play?'#0a1233':v==='home'?TINT[S[si].id]:ex?TINT[GT[byId[ex].g]]:'#ffffff');
  scrollTo(0,same&&was===cur?y:0)}
 addEventListener('hashchange',()=>{inApp=true;route()});
-addEventListener('keydown',e=>{if($('play').hidden||/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key==='Escape'&&!$('fiche').hidden)closeTop();return}if(e.key==='ArrowRight')goTo(pi+1);if(e.key==='ArrowLeft')goTo(pi-1);if(e.key==='Escape')closeTop()});
-addEventListener('resize',()=>{const p=$('pager');if(p)p.scrollLeft=pi*p.clientWidth});
+addEventListener('keydown',e=>{if($('play').hidden||/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key==='Escape'&&!$('fiche').hidden)closeTop();return}if($('play').querySelector('dialog[open]'))return;if(e.key==='ArrowRight')goTo(pi+1);if(e.key==='ArrowLeft')goTo(pi-1);if(e.key==='Escape')closeTop()});
+addEventListener('resize',()=>{if(playS)frames($('play'))});
 ATH.onLost(()=>{TH.clear();setTimeout(()=>{live.forEach(s=>s.dirty=true)},300)});
 route();requestAnimationFrame(loop);pullSync(false);

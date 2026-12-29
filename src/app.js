@@ -226,17 +226,18 @@ const EQ=['Haltères','Banc','Élastiques','Kettlebell','Poids du corps','Tapis'
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let fg='Tous',fe=new Set(),fq='',libS=null;
 function renderLib(){const el=$('lib');
- if(!el.firstChild){el.innerHTML=`<div class="pad"><div class="logo">Atalante</div><h1>Bibliothèque</h1><input class="find" id="q" type="search" placeholder="Un exercice, un muscle…" aria-label="Chercher un exercice ou un muscle"></div><div class="stick"><div class="scr" id="fg" role="group" aria-label="Groupe musculaire"></div></div><details class="eqf"><summary id="eqs">Mon matériel</summary><div class="chips" id="fe"></div></details><p class="cnt" id="cnt" role="status"></p><div class="grid" id="grid"></div>`;
+ if(!el.firstChild){el.innerHTML=`<div class="scr"><div class="scroll wide"><div class="pg0"><header><div class="logo">${LOGO}Atalante</div></header><h1>Bibliothèque</h1><label class="fld find"><span class="sr">Chercher un exercice ou un muscle</span>${ic('search')}<input id="q" type="search" placeholder="Un exercice, un muscle…" autocomplete="off"></label></div><div class="stick"><div class="sc" id="fg" role="group" aria-label="Groupe musculaire"></div></div><div class="pg0"><details class="fold"><summary><span id="eqs">Filtrer par matériel</span>${ic('down')}</summary><div class="chips l" id="fe"></div></details><p class="cnt" id="cnt" role="status"></p></div><div class="grid" id="grid"></div></div></div>`;
   $('q').oninput=e=>{fq=e.target.value;libGrid()};
-  $('fg').innerHTML=GR.map((g,i)=>`<button class="chip" id="g${i}">${g==='Mollets et proprioception'?'Mollets, équilibre':g}</button>`).join('');
-  $('fe').innerHTML=EQ.map((g,i)=>`<button class="chip" id="e${i}">${g}</button>`).join('');
+  $('fg').innerHTML=GR.map((g,i)=>`<button class="chip" data-c="8" id="g${i}">${g==='Mollets et proprioception'?'Mollets, équilibre':g}</button>`).join('');
+  $('fe').innerHTML=EQ.map((g,i)=>`<button class="chip" data-c="8" id="e${i}">${g}</button>`).join('');
   GR.forEach((g,i)=>$('g'+i).onclick=()=>{fg=g;libGrid();$('g'+i).scrollIntoView({inline:'center',block:'nearest',behavior:reduce.matches?'auto':'smooth'})});
   EQ.forEach((g,i)=>$('e'+i).onclick=()=>{fe.has(g)?fe.delete(g):fe.add(g);libGrid()});libGrid()}}
-function libGrid(){GR.forEach((g,i)=>$('g'+i).setAttribute('aria-pressed',String(g===fg)));EQ.forEach((g,i)=>$('e'+i).setAttribute('aria-pressed',String(fe.has(g))));
+function libGrid(){const el0=$('lib');GR.forEach((g,i)=>$('g'+i).setAttribute('aria-pressed',String(g===fg)));EQ.forEach((g,i)=>$('e'+i).setAttribute('aria-pressed',String(fe.has(g))));
  $('eqs').textContent=fe.size?'Matériel : '+[...fe].join(', '):'Filtrer par matériel';
  const q=norm(fq.trim()),l=EX.filter(e=>!e.eq.includes('Barre')&&(fg==='Tous'||e.g===fg)&&[...fe].every(x=>e.eq.includes(x))&&(!q||norm(e.n+' '+e.m+' '+e.g).includes(q)));
- $('cnt').textContent=l.length?`${l.length} exercice${l.length>1?'s':''}`:'Aucun exercice avec ces filtres. Retire un filtre ou change de mot.';
- $('grid').innerHTML=l.map(e=>`<button class="card t-${GT[e.g]}" data-x="${e.id}"><span class="im">${th(e.id,GT[e.g])}</span><b>${e.n}</b><small>${e.m}</small></button>`).join('');
+ $('cnt').textContent=l.length?`${l.length} exercice${l.length>1?'s':''}`:'';
+ $('grid').innerHTML=l.length?l.map(e=>`<button class="card" data-x="${e.id}"><span class="th">${th(e.id,GT[e.g])}</span><b>${e.n}</b><small>${e.m}</small></button>`).join(''):`<div class="empty">${ic('search')}<b>Aucun exercice avec ces filtres</b><p>Retire un filtre ou change de mot.</p>${go('Tout afficher',{id:'raz',c:'alt'})}</div>`;
+ if($('raz'))$('raz').onclick=()=>{fg='Tous';fe.clear();fq=$('q').value='';libGrid()};frames(el0);
  $$('[data-x]',$('grid')).forEach(b=>b.onclick=()=>{location.hash='ex-'+b.dataset.x});watch($('grid'))}
 function renderFiche(id){const e=byId[id],el=$('fiche'),t=GT[e.g];el.className='play t-'+t;
  el.innerHTML=`<div class="bar"><button class="ico" id="fx" aria-label="Fermer la fiche">${ico('x')}</button></div>${sceneHtml('fscene')}<div class="sheet"><div class="ficheb"><h2>${e.n}</h2><p class="mute">${e.m}</p><p>${e.why}</p><h3>Bien le faire</h3><ul>${e.c.map(c=>`<li>${c}</li>`).join('')}</ul><h3>Si ça gêne</h3><p>${e.alt}</p><h3>Matériel</h3><p>${e.eq.join(', ')}</p></div></div>`;
@@ -277,7 +278,7 @@ function route(){const h=location.hash.slice(1),ex=/^ex-/.test(h)&&byId[h.slice(
  if(homeS)homeS.on=v==='home'&&!over;
  if(play)renderPlay();if(ex)renderFiche(ex);
  const f=play?$('px'):ex?$('fx'):null;if(f)f.focus({focusVisible:false});
- document.querySelector('meta[name=theme-color]')?.setAttribute('content',play||v==='home'?'#0a1233':ex?TINT[GT[byId[ex].g]]:'#ffffff');
+ document.querySelector('meta[name=theme-color]')?.setAttribute('content',play||v==='home'||v==='lib'&&!ex?'#0a1233':ex?TINT[GT[byId[ex].g]]:'#ffffff');
  scrollTo(0,same&&was===cur?y:0);{const e=$(v).querySelector('.scroll');if(e)e.scrollTop=same&&was===cur?y2:0;frames($(v))}}
 addEventListener('hashchange',()=>{inApp=true;route()});
 addEventListener('keydown',e=>{if($('play').hidden||/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key==='Escape'&&!$('fiche').hidden)closeTop();return}if($('play').querySelector('dialog[open]'))return;if(e.key==='ArrowRight')goTo(pi+1);if(e.key==='ArrowLeft')goTo(pi-1);if(e.key==='Escape')closeTop()});

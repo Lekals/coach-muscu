@@ -5,8 +5,8 @@
 import base64,hashlib,pathlib,re,sys
 R=pathlib.Path(__file__).parent;S=R/'src';rd=lambda n:(S/n).read_text()
 font=lambda f,n,w:"@font-face{font-family:'%s';font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"%(n,w,base64.b64encode((S/f).read_bytes()).decode())
-css=font('sans.woff2','Sofia Sans','400 900')+'\n'+font('cond.woff2','Sofia Sans Extra Condensed','600 900')+'\n'+re.sub(r'^/\* Polices.*\n','',rd('style.css'))
-js='\n'.join(rd(n) for n in ('programme.js','poses.js','corps.js','perso.js','athlete.js','app.js')).replace("if(typeof module!=='undefined')module.exports=POSES;\n",'')
+css=font('sans.woff2','Sofia Sans','400 900')+'\n'+font('tech.woff2','Oxanium','500 700')+'\n'+rd('style.css')
+js='\n'.join(rd(n) for n in ('programme.js','poses.js','corps.js','perso.js','athlete.js','stage.js','ds.js','seance.js','app.js')).replace("if(typeof module!=='undefined')module.exports=POSES;\n",'')
 def page(pwa):
     head='''<!DOCTYPE html>
 <html lang="fr">
@@ -14,8 +14,8 @@ def page(pwa):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Atalante</title>
-<meta name="claude:search" content="Application de musculation à domicile, en français, pensée pour smartphone. Un athlète 3D animé montre chaque exercice au bon tempo, avec les muscles travaillés allumés en orange. On suit la séance en plein écran, on note charges et répétitions, on envoie son ressenti, on consulte un carnet de charges et une bibliothèque d'exercices avec haltères, banc, élastiques et kettlebell.">
-<meta name="theme-color" content="#a9d3f2">
+<meta name="claude:search" content="Application de musculation à domicile, en français, pensée pour smartphone. Un athlète 3D animé montre chaque exercice au bon tempo, avec les muscles travaillés allumés en orange. On valide chaque série en plein écran, avec le repos décompté autour de l'athlète, on envoie son ressenti, on consulte un carnet de charges et une bibliothèque d'exercices avec haltères, banc, élastiques et kettlebell.">
+<meta name="theme-color" content="#0a1233">
 '''
     if pwa: head+='''<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">

@@ -25,7 +25,10 @@ def page(pwa):
 '''
     end="\n<script>\nif('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}\n</script>" if pwa else ''
     return head+'<style>\n'+css+'</style>\n</head>\n'+rd('page.html')+'<script>\n{\n'+js+'\n}\n</script>'+end+'\n</body>\n</html>\n'
+def essai():
+    '''Page d'essai du lien COROS (essai-coros.html), sans aucune mesure dedans'''
+    return '<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="robots" content="noindex">\n<meta name="referrer" content="no-referrer">\n<title>Essai COROS, Atalante</title>\n<style>\n'+css+'</style>\n</head>\n'+rd('essai.html')+'<script>\n{\n'+'\n'.join(rd(n) for n in ('coros.js','mesures.js','essai.js'))+'\n}\n</script>\n</body>\n</html>\n'
 if len(sys.argv)>2 and sys.argv[1]=='apercu': pathlib.Path(sys.argv[2]).write_text(page(False))
 else:
-    p=page(True);(R/'index.html').write_text(p);v=hashlib.sha1(p.encode()).hexdigest()[:8]
+    (R/'essai-coros.html').write_text(essai());p=page(True);(R/'index.html').write_text(p);v=hashlib.sha1(p.encode()).hexdigest()[:8]
     w=(R/'sw.js').read_text();(R/'sw.js').write_text(re.sub(r"const CACHE = '[^']*'",f"const CACHE = 'coach-{v}'",w));print('index.html',len(p)//1024,'Ko, cache coach-'+v)

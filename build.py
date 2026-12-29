@@ -18,8 +18,8 @@ def page(pwa):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Atalante</title>
-<meta name="claude:search" content="Application de musculation à domicile, en français, pensée pour smartphone. Un athlète 3D animé montre chaque exercice au bon tempo, avec les muscles travaillés allumés en orange. On suit la séance en plein écran, on note charges et répétitions, on envoie son ressenti, on consulte un carnet de charges et une bibliothèque d'exercices avec haltères, banc, élastiques et kettlebell.">
-<meta name="theme-color" content="#a9d3f2">
+<meta name="claude:search" content="Application de musculation à domicile, en français, pensée pour smartphone. Un athlète 3D animé montre chaque exercice au bon tempo, avec les muscles travaillés allumés en orange. On valide chaque série en plein écran, avec le repos décompté autour de l'athlète, on envoie son ressenti, on consulte un carnet de charges et une bibliothèque d'exercices avec haltères, banc, élastiques et kettlebell.">
+<meta name="theme-color" content="#0a1233">
 '''
     if pwa: head+='''<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">

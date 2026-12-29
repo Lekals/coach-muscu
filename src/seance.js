@@ -53,10 +53,12 @@ function renderPlay(){const s=S[si],L=exsOf(),key=keyOf(),el=$('play');plays=L;p
  bindEnd(s,key);if(playS)playS.end();playS=null;sync()}
 function goTo(i){i=Math.max(0,Math.min(i,plays.length));if(i===pi)return;pi=i;sync()}
 function tempoIcon(){const b=$('exo').querySelector('.tempo'),p=playS.paused;b.setAttribute('aria-label',p?"Relancer l'animation":"Mettre l'animation en pause");b.firstChild.innerHTML=ic(p?'play':'pause')+'<span></span>';playS.last=''}
+/* Avatar cadré dans son anneau, même quand la scène est plus large que lui */
+function avatar(box,id,o={}){return new Stage(box,id,{max:3,rw:1.4,rim:'#9feaff',...o,pad:{x:.5-.45*Math.min(1,box.parentNode.offsetWidth/(box.offsetWidth||1)),t:.1,b:o.labels===false?.06:.17,min:300,...o.pad}})}
 /* Avatar de l'exercice affiché, avec son guide de tempo */
 function mountStage(id){const box=$(id==='win'?'fini':'exo').querySelector('.stage'),was=playS?.paused;if(playS)playS.end();
  if(!ATH.init()){playS={id,end(){}};const t=$('exo').querySelector('.tempo');t.disabled=true;t.textContent='Animation indisponible sur cet appareil';return}
- const px=.5-.45*Math.min(1,box.parentNode.offsetWidth/(box.offsetWidth||1));playS=new Stage(box,id,{pad:{x:px,t:id==='win'?.05:.1,b:id==='win'?.08:.17,min:300},max:3,rw:1.4,rim:'#9feaff'});if(was!=null)playS.paused=was;if(id==='win')return;
+ playS=avatar(box,id,id==='win'?{pad:{t:.05,b:.08}}:{});if(was!=null)playS.paused=was;if(id==='win')return;
  const t=box.querySelector('.tempo'),L=PH[id]||PH._,g=byId[id].tp.map((v,i)=>[v,L[i],i]).filter(a=>a[1]&&a[0]>=.5);t.lastChild.innerHTML=g.map(a=>`<i style="flex:${a[0]}"></i>`).join('');tempoIcon();const S0=playS;
  S0.tick=p=>{const c=g.find(a=>a[2]===p.i);if(c){const s=c[1]===L[(p.i+1)%4]?c[1]:`${c[1]} ${String(c[0]).replace('.',',')} s`;if(s!==S0.last){S0.last=s;t.firstChild.lastChild.textContent=s}}[...t.lastChild.children].forEach((e,j)=>e.style.setProperty('--k',g[j][2]<p.i?1:g[j][2]===p.i?p.k:0))}}
 function setStage(id){if(playS?.id===id)return;const el=$('exo').querySelector('.stage');clearTimeout(swT);if(!playS||id==='win'||playS.id==='win'){el.classList.remove('sw');mountStage(id);return}

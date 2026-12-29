@@ -89,13 +89,17 @@ const tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){tio.u
 const TU={el:1,ob:1,ru:1,rp:1,rpa:1,tv:1,re:1,fp:1,bs:1,sru:1,rd:1,fa:1,sd:1,gs:1,bd:1,dbg:1,rt:1,pp2:.6,ci:.7,cm:1,cu:1,ht:0,pf:0,mu:0,mg:0,st:.8,dm:.5,mc:1,ev:1,se:1,mw:1,ec:.8,en:1,bf:1,po:1,cv:0,cop:0,plat:0};
 function thumbs(){const c=tq.shift();if(!c)return;if(!c.isConnected)return thumbs();const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5),w=Math.round(r.width*d),h=Math.round(r.height*d);if(!w||!h)return;
  c.width=w;c.height=h;const id=c.dataset.th,t=c.dataset.t,k=[id,t,w,h].join(),x=c.getContext('2d');if(TH.has(k)){x.drawImage(TH.get(k),0,0);return}
- if(ATH.draw(x,id,TU[id]??.5,{pad:{x:.03,t:.04,b:.05,min:w<260?200:260}})){const m=document.createElement('canvas');m.width=w;m.height=h;m.getContext('2d').drawImage(c,0,0);TH.set(k,m)}}
+ if(ATH.draw(x,id,TU[id]??.5,{pad:{x:.03,t:.04,b:.05,min:w<260?200:260},halo:'#9feaff',haloW:1.1*d,ground:false})){const m=document.createElement('canvas');m.width=w;m.height=h;m.getContext('2d').drawImage(c,0,0);TH.set(k,m)}}
 const th=(id,t)=>`<canvas data-th="${id}" data-t="${t}" aria-hidden="true"></canvas>`;
 const watch=r=>$$('canvas[data-th]',r).forEach(c=>tio.observe(c));
 
 const CK='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 const IC={x:'<path d="M6 6l12 12M18 6L6 18"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',pause:'<path d="M9 6v12M15 6v12"/>',play:'<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>'};
 const ico=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+
+const LOGO='<svg viewBox="90 60 332 400" aria-hidden="true"><path d="M400 151.400A178 178 0 1 1 195.100 88.700" fill="none" stroke="#5673c4" stroke-width="26"/><path d="M108 356L176 262l36 30v64z" fill="url(#lv)"/><path d="M228 356V249.200L292 78v278z" fill="url(#vcg)"/><path d="M308 356V117.700L404 356z" fill="url(#lv)"/></svg>';
+/* Chaque écran défile dans sa propre zone ; un nouveau rendu garde la position */
+const topOf=v=>$(v).querySelector('.scroll')?.scrollTop||0;
 
 /* ---------- Accueil ---------- */
 let homeS=null;
@@ -114,35 +118,36 @@ function renderHome(){
  const order=S.map((x,i)=>[i,sOff(wk,x)]).sort((a,b)=>a[1]-b[1]),pr=profile(),lead=(L.find(x=>x.ref&&!D[x.e])||L.find(x=>!D[x.e])||L[0]).e;
  const isDone=i=>{const x=S[i],d=store.get('done',{})[keyOf(wk,x)]||{};return sent[keyOf(wk,x)]||exsOf(wk,x,false).every(e=>d[e.e])};
  const date=dt(wk,sOff(wk,s)),diff=Math.round((date-today)/864e5),when=diff===0?"Aujourd'hui":diff===1?'Demain':lfmt(date).replace(/^./,c=>c.toUpperCase());
- const h=$('home');h.className='view t-'+s.id;
- h.innerHTML=`<header class="hero stagebg"><div class="top"><div class="logo">Atalante</div><span class="mutei"><b>${W[wk].n}</b> du bloc 1</span></div>
- <div class="days" role="group" aria-label="Séances de la semaine">${order.map(([i])=>`<button data-si="${i}" aria-pressed="${i===si}"><b>${adj(wk,S[i]).sub?adj(wk,S[i]).sh||adj(wk,S[i]).ti:S[i].sh}</b><small>${fmt(dt(wk,sOff(wk,S[i])))}</small>${isDone(i)?`<span class="dn tick on">${CK}</span><span class="sr">faite</span>`:''}</button>`).join('')}</div>
- <h1>${esc(sTi(wk,s))}</h1><p class="when">${when}, ${(short?'25 min':(A.dur||s.dur)).replace('environ ','')}${s.day!==sDay(wk,s)?' (reportée)':''}</p>${canSwap(wk,s)?`<button class="swap" id="swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>${A.alt?s.alt.back:s.alt.go}</button>`:''}
- <div class="cv"><canvas id="hcv" role="img" aria-label="Démonstration : ${esc(byId[lead].n)}"></canvas></div>
- <div class="act">${hasShort(wk,s)?`<div class="seg" role="group" aria-label="Durée"><button data-sh="0" aria-pressed="${!short}">Complète</button><button data-sh="1" aria-pressed="${short}">Courte, 25 min</button></div>`:''}
- <button class="go" id="start">${n===0?'Commencer la séance':n<L.length?`Reprendre (${n} sur ${L.length})`:'Revoir la séance'}</button></div></header>
- <div class="side">${A.note?`<p class="note">${A.note}</p>`:''}
- <section class="list" aria-label="Exercices"><h2>Au programme</h2>
- <details class="warm"><summary>Échauffement, ${short?3:8} min</summary><ul>${warmList(A.warm||s.warm)}</ul></details>
- ${blocks(L).map(b=>`<div class="blk">${b.x.map((x,i)=>{const e=byId[x.e],k=kgOf(x),dn=D[x.e];return `${i?'<div class="link">enchaîne sans repos</div>':''}<button class="row${dn?' done':''}" data-go="${L.indexOf(x)}"><span class="th">${th(x.e,s.id)}</span><span><b>${e.n}</b><span class="q">${nSets(x)}${/\d/.test(x.r)?' × ':' séries '}${x.r.split(' /')[0]} <i>${x.r.includes('/')?'par '+x.r.split('/')[1]+', ':''}${esc(k.m)}</i></span></span><span class="tick${dn?' on':''}">${dn?CK+'<span class="sr">fait</span>':''}</span></button>`}).join('')}${restOf(b)?`<p class="rest">Repos ${restOf(b)}</p>`:''}</div>`).join('')}
- ${!A.sub&&hidOf(s).length?`<div class="back"><span class="mute">Retirés :</span>${hidOf(s).filter(id=>byId[id]).map(id=>`<button class="ghost" data-rs="${id}">Remettre ${byId[id].n}</button>`).join('')}</div>`:''}
- </section>
- <div class="fin"><button class="go" id="fbgo">${sent[keyOf()]?'Compléter mon retour':'Envoyer mon retour au coach'}</button>${sent[keyOf()]?`<p class="mute">${sentTxt(sent[keyOf()])}</p>`:''}</div>
- <section class="bloc" aria-label="Bloc 1"><div class="hd"><h2>Bloc 1</h2><span class="mute">5 semaines</span></div>
- <p class="wtx">${W[wk].n} : ${W[wk].txt.charAt(0).toLowerCase()+W[wk].txt.slice(1).replace(' · ',', ')}</p>
- <div class="prof"><svg viewBox="0 0 500 132" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="pc"><rect width="${pr.px}" height="132"/></clipPath></defs><path d="${pr.area}" fill="#e6e8ed"/><path d="${pr.area}" fill="var(--tint)" clip-path="url(#pc)"/><path d="${pr.d}" fill="none" stroke="#15161a" stroke-width="3" vector-effect="non-scaling-stroke" clip-path="url(#pc)"/></svg>
- ${pr.dots.map(([x,y,ok,c])=>`<i style="position:absolute;left:${x/5}%;top:${y}px;width:${c?17:12}px;height:${c?17:12}px;margin:${c?-8.5:-6}px;border-radius:50%;background:${c?'var(--ora)':ok?'#15161a':'#fff'};border:2.5px solid #15161a"></i>`).join('')}
- <div class="wk" role="group" aria-label="Semaines">${W.map((w,i)=>`<button data-wk="${i}" aria-pressed="${i===wk}"><span>${w.n}</span><small>${sfmt(dt(i,0))}</small></button>`).join('')}</div></div></section><div style="height:28px"></div></div>`;
+ const h=$('home'),y=topOf('home');
+ h.innerHTML=`<div class="scr home"><div class="scroll"><div class="hero"><header><div class="logo">${LOGO}Atalante</div><span>Semaine ${wk+1} sur ${W.length}</span></header>
+ <div class="orb">${ring(L.length||1,-1,0)}<div class="disc"></div><div class="stage" id="hst"></div></div>
+ <h1>${esc(sTi(wk,s))}</h1><p class="sub">${when}, ${(short?'25 min':(A.dur||s.dur)).replace('environ ','')}${s.day!==sDay(wk,s)?' (reportée)':''}</p>
+ <div class="days" role="group" aria-label="Séances de la semaine">${order.map(([i])=>`<button data-si="${i}" aria-pressed="${i===si}"><b>${adj(wk,S[i]).sub?adj(wk,S[i]).sh||adj(wk,S[i]).ti:S[i].sh}${isDone(i)?` ${ic('check').replace('class="i"','class="i done"')}<span class="sr">faite</span>`:''}</b><small>${fmt(dt(wk,sOff(wk,S[i])))}</small></button>`).join('')}</div>
+ ${hasShort(wk,s)?`<div class="seg" role="group" aria-label="Durée"><button data-sh="0" aria-pressed="${!short}">Complète</button><button data-sh="1" aria-pressed="${short}">Courte, 25 min</button></div>`:''}
+ ${canSwap(wk,s)?`<button class="chip swap" data-c="8" id="swap">${ic('swap')}${A.alt?s.alt.back:s.alt.go}</button>`:''}
+ ${A.note?`<div class="panel msg note" data-c="14">${ic('info')}<p>${A.note}</p></div>`:''}</div>
+ <div class="side"><section class="lst" aria-label="Exercices"><h2>Au programme</h2>
+ <details class="fold"><summary>Échauffement, ${short?3:8} min${ic('down')}</summary><ul>${warmList(A.warm||s.warm)}</ul></details>
+ ${blocks(L).map(b=>`<div class="blk">${b.x.map((x,i)=>{const e=byId[x.e],k=kgOf(x),dn=D[x.e];return `${i?'<p class="lk">enchaîne sans repos</p>':''}<button class="row im${dn?' dn':n&&x.e===lead?' now':''}" data-go="${L.indexOf(x)}"><span class="th">${th(x.e,s.id)}</span><b>${e.n}</b><span class="nk"><span class="n">${nSets(x)}${/\d/.test(x.r)?' × ':' séries '}${x.r.split(' /')[0]}</span> <span class="k${/^\D/.test(k.m)?' t':''}">${esc(loadTxt(k.m))}</span>${x.r.includes('/')?` <small>par ${x.r.split('/')[1]}</small>`:''}</span><span class="st">${dn?ic('check')+'<span class="sr">fait</span>':''}</span></button>`}).join('')}${restOf(b)?`<p class="rest">${ic('time')}Repos ${restOf(b)}</p>`:''}</div>`).join('')}
+ ${!A.sub&&hidOf(s).length?`<div class="back"><span class="mute">Retirés de cette séance</span>${hidOf(s).filter(id=>byId[id]).map(id=>`<button class="chip" data-c="8" data-rs="${id}">${ic('plus')}Remettre ${lc(byId[id].n)}</button>`).join('')}</div>`:''}
+ <div class="fin">${go(sent[keyOf()]?'Compléter mon retour':'Envoyer mon retour au coach',{id:'fbgo',c:'alt'})}${sent[keyOf()]?`<p class="mute">${sentTxt(sent[keyOf()])}</p>`:''}</div></section>
+ <section class="lst bloc" aria-label="Bloc 1"><h2>Bloc 1, 5 semaines</h2><p class="mute">${W[wk].n} : ${W[wk].txt.charAt(0).toLowerCase()+W[wk].txt.slice(1).replace(' · ',', ')}</p>
+ <div class="prof"><svg viewBox="0 0 500 132" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pg" x2="0" y2="1"><stop stop-color="#22e1ff" stop-opacity=".5"/><stop offset="1" stop-color="#2f6bff" stop-opacity=".05"/></linearGradient><clipPath id="pc"><rect width="${pr.px}" height="140" y="-8"/></clipPath></defs><path d="${pr.area}" fill="#122044"/><path d="${pr.area}" fill="url(#pg)" clip-path="url(#pc)"/><path d="${pr.d}" fill="none" stroke="#4f69ae" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="${pr.d}" fill="none" stroke="#22e1ff" stroke-width="3" vector-effect="non-scaling-stroke" clip-path="url(#pc)"/></svg>
+ ${pr.dots.map(([x,y,ok,c])=>`<i class="pt0${c?' on':ok?' dn':''}" style="left:${x/5}%;top:${y.toFixed(1)}px"></i>`).join('')}
+ <div class="wks" role="group" aria-label="Semaines">${W.map((w,i)=>`<button data-wk="${i}" aria-pressed="${i===wk}">${w.n}<small>${sfmt(dt(i,0))}</small></button>`).join('')}</div></div>
+ <div class="key"><span><i class="dn"></i>Séance faite</span><span><i class="on"></i>Séance affichée</span><span><i></i>À faire</span></div></section></div></div>
+ <div class="bot">${go(n===0?'Commencer la séance':n<L.length?`Reprendre (${n} sur ${L.length})`:'Revoir la séance',{id:'start',c:'halo'})}</div></div>`;
+ h.querySelector('.segs').innerHTML=L.map((x,i)=>`<path class="${D[x.e]?'dn':n&&x.e===lead?'on':''}" d="${arc(93,i/L.length+.006,(i+1)/L.length-.006)}"/>`).join('');
  $$('[data-si]',h).forEach(b=>b.onclick=()=>{si=+b.dataset.si;renderHome()});
- $$('[data-wk]',h).forEach(b=>b.onclick=()=>{wk=+b.dataset.wk;const y=scrollY;renderHome();scrollTo(0,y)});
+ $$('[data-wk]',h).forEach(b=>b.onclick=()=>{wk=+b.dataset.wk;renderHome()});
  $$('[data-sh]',h).forEach(b=>b.onclick=()=>{short=b.dataset.sh==='1';renderHome()});
  $$('[data-go]',h).forEach(b=>b.onclick=()=>openPlay(+b.dataset.go));
- $$('[data-rs]',h).forEach(b=>b.onclick=()=>{const a=store.get('hidden',{});a[s.id]=(a[s.id]||[]).filter(x=>x!==b.dataset.rs);store.set('hidden',a);const y=scrollY;renderHome();scrollTo(0,y)});
+ $$('[data-rs]',h).forEach(b=>b.onclick=()=>{const a=store.get('hidden',{});a[s.id]=(a[s.id]||[]).filter(x=>x!==b.dataset.rs);store.set('hidden',a);renderHome()});
  if($('swap'))$('swap').onclick=()=>{const a=store.get('swap',{});a[baseKey(wk,s)]=!A.alt;store.set('swap',a);renderHome();$('swap').focus({focusVisible:false})};
  $('start').onclick=()=>{const st=nextStep(L,keyOf());openPlay(st?L.indexOf(st.x):0)};
  $('fbgo').onclick=()=>openPlay(L.length);
- const old=homeS;if(old)old.end();homeS=new Scene($('hcv'),{pad:{x:.04,t:.04,b:.08,min:330}});homeS.set(lead,s.id);if(old&&old.id===lead){homeS.in=1;homeS.t=old.t}homeS.drag($('hcv').parentNode);
- watch(h)}
+ const old=homeS;if(old)old.end();homeS=ATH.init()?avatar($('hst'),lead,{labels:false}):null;if(!homeS)$('hst').innerHTML='<p class="noav">Animation indisponible sur cet appareil</p>';else if(old&&old.id===lead){homeS.t=old.t;homeS.yaw=old.yaw}
+ watch(h);frames(h);h.querySelector('.scroll').scrollTop=y}
 const warmList=w=>w.replace(/\.$/,'').split(/, (?:puis )?(?![^(]*\))/).map(t=>`<li>${t}</li>`).join('');
 
 /* ---------- Séance plein écran ---------- */
@@ -263,7 +268,7 @@ function closeTop(){inApp?history.back():location.hash=cur}
 function route(){const h=location.hash.slice(1),ex=/^ex-/.test(h)&&byId[h.slice(3)]?h.slice(3):null,play=h==='seance';
  const v=ex||h==='bibliotheque'?'lib':h==='carnet'?'car':'home',same=!$(v).hidden&&$(v).firstChild,was=cur;cur=v==='lib'?'bibliotheque':v==='car'?'carnet':'seances';
  for(const k of ['home','lib','car']){$(k).hidden=k!==v;$('t-'+k).setAttribute('aria-current',String(k===v))}
- const over=ex||play,y=scrollY;
+ const over=ex||play,y=scrollY,y2=topOf(v);
  if(!play&&playS){playS.end();playS=null;$('play').innerHTML=''}if(!ex&&libS){libS.end();libS=null;$('fiche').innerHTML=''}
  $('play').hidden=!play;$('fiche').hidden=!ex;document.body.classList.toggle('lock',!!over);
  for(const k of ['home','lib','car'])$(k).inert=!!over;
@@ -272,10 +277,10 @@ function route(){const h=location.hash.slice(1),ex=/^ex-/.test(h)&&byId[h.slice(
  if(homeS)homeS.on=v==='home'&&!over;
  if(play)renderPlay();if(ex)renderFiche(ex);
  const f=play?$('px'):ex?$('fx'):null;if(f)f.focus({focusVisible:false});
- document.querySelector('meta[name=theme-color]')?.setAttribute('content',play?'#0a1233':v==='home'?TINT[S[si].id]:ex?TINT[GT[byId[ex].g]]:'#ffffff');
- scrollTo(0,same&&was===cur?y:0)}
+ document.querySelector('meta[name=theme-color]')?.setAttribute('content',play||v==='home'?'#0a1233':ex?TINT[GT[byId[ex].g]]:'#ffffff');
+ scrollTo(0,same&&was===cur?y:0);{const e=$(v).querySelector('.scroll');if(e)e.scrollTop=same&&was===cur?y2:0;frames($(v))}}
 addEventListener('hashchange',()=>{inApp=true;route()});
 addEventListener('keydown',e=>{if($('play').hidden||/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key==='Escape'&&!$('fiche').hidden)closeTop();return}if($('play').querySelector('dialog[open]'))return;if(e.key==='ArrowRight')goTo(pi+1);if(e.key==='ArrowLeft')goTo(pi-1);if(e.key==='Escape')closeTop()});
-addEventListener('resize',()=>{if(playS)frames($('play'))});
+addEventListener('resize',()=>['home','lib','car','play','fiche'].forEach(k=>$(k).hidden||frames($(k))));
 ATH.onLost(()=>{TH.clear();setTimeout(()=>{live.forEach(s=>s.dirty=true)},300)});
 route();requestAnimationFrame(loop);pullSync(false);

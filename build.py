@@ -5,8 +5,8 @@
 import base64,hashlib,pathlib,re,sys
 R=pathlib.Path(__file__).parent;S=R/'src';rd=lambda n:(S/n).read_text()
 font=lambda f,n,w:"@font-face{font-family:'%s';font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}"%(n,w,base64.b64encode((S/f).read_bytes()).decode())
-css=font('sans.woff2','Sofia Sans','400 900')+'\n'+font('tech.woff2','Oxanium','500 700')+'\n'+rd('style.css')
-js='\n'.join(rd(n) for n in ('programme.js','poses.js','corps.js','perso.js','athlete.js','stage.js','ds.js','seance.js','courbes.js','app.js')).replace("if(typeof module!=='undefined')module.exports=POSES;\n",'')
+css=font('sans.woff2','Sofia Sans','400 900')+'\n'+font('tech.woff2','Oxanium','500 700')+'\n'+rd('style.css')+rd('cockpit.css')
+js='\n'.join(rd(n) for n in ('programme.js','poses.js','corps.js','perso.js','athlete.js','stage.js','ds.js','seance.js','courbes.js','coros.js','mesures.js','scene.js','cockpit.js','app.js')).replace("if(typeof module!=='undefined')module.exports=POSES;\n",'')
 def page(pwa):
     head='''<!DOCTYPE html>
 <html lang="fr">
@@ -24,7 +24,7 @@ def page(pwa):
 <meta name="apple-mobile-web-app-title" content="Atalante">
 '''
     end="\n<script>\nif('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}\n</script>" if pwa else ''
-    return head+'<style>\n'+css+'</style>\n</head>\n'+rd('page.html')+'<script>\n{\n'+js+'\n}\n</script>'+end+'\n</body>\n</html>\n'
+    return head+'<style>\n'+css+'</style>\n</head>\n'+rd('page.html')+'<script>\n{\nconst APERCU='+('false;\n' if pwa else 'true;\n'+rd('exemple.js'))+js+'\n}\n</script>'+end+'\n</body>\n</html>\n'
 def essai():
     '''Page d'essai du lien COROS (essai-coros.html), sans aucune mesure dedans'''
     return '<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="robots" content="noindex">\n<meta name="referrer" content="no-referrer">\n<title>Essai COROS, Atalante</title>\n<style>\n'+css+'</style>\n</head>\n'+rd('essai.html')+'<script>\n{\n'+'\n'.join(rd(n) for n in ('coros.js','mesures.js','essai.js'))+'\n}\n</script>\n</body>\n</html>\n'

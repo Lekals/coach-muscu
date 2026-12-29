@@ -18,6 +18,10 @@ Le carnet est enregistré sur le téléphone (localStorage) et sauvegardé en li
 | `src/athlete.js` | Moteur 3D : squelette, matériel, rendu encré WebGL2 |
 | `src/seance.js` | Séance plein écran : séries, repos, records, corrections |
 | `src/courbes.js` | Courbes de progression du carnet, calculées depuis les séries notées |
+| `src/cockpit.js`, `src/scene.js`, `src/cockpit.css` | Écran d'accueil : mesures, règle du verdict (`SEUIL`), muscles des 7 derniers jours, caméra et aura |
+| `src/coros.js`, `src/mesures.js` | Lien direct avec COROS (lecture seule) et lecture de ses réponses. Mesures et jeton restent sur le téléphone, jamais dans le dépôt ni en ligne |
+| `src/essai.html`, `src/essai.js` | Page `essai-coros.html`, pour diagnostiquer la connexion |
+| `src/exemple.js` | Mesures inventées, pour l'aperçu seulement |
 | `src/stage.js`, `src/ds.js` | Scène de l'avatar (lignes vers les muscles), icônes, biseaux, anneau |
 | `src/app.js` | Accueil, bibliothèque, carnet, envoi au coach, sauvegarde |
 | `src/style.css`, `src/page.html` | Design system fond nuit (variables en tête), styles des écrans, structure |
